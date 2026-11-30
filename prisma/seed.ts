@@ -35,14 +35,26 @@ async function main() {
     console.log("✓ cadet programmes");
   }
 
+  // First admin comes from ADMIN_EMAIL / ADMIN_PASSWORD. It is created whenever no admin with that email
+  // exists yet; an existing account's password is never overwritten (change it in Admin → Admins & password).
   const live = process.env.NODE_ENV === "production" || !!process.env.VERCEL;
-  if ((await prisma.adminUser.count()) === 0 && live && !process.env.ADMIN_PASSWORD) {
+  const envEmail = (process.env.ADMIN_EMAIL ?? "").trim().replace(/^["']|["']$/g, "").toLowerCase();
+  const envPassword = (process.env.ADMIN_PASSWORD ?? "").trim().replace(/^["']|["']$/g, "");
+  const admins = await prisma.adminUser.count();
+  if (envEmail && envPassword) {
+    if (!(await prisma.adminUser.findUnique({ where: { email: envEmail } }))) {
+      await prisma.adminUser.create({ data: { email: envEmail, name: "Administrator", passwordHash: await bcrypt.hash(envPassword, 12) } });
+      console.log(`✓ admin created: ${envEmail}`);
+    } else {
+      console.log(`✓ admin ${envEmail} already exists (password unchanged)`);
+    }
+  } else if (admins === 0 && live) {
     console.warn("! No admin created: set ADMIN_EMAIL and ADMIN_PASSWORD environment variables and redeploy.");
-  } else if ((await prisma.adminUser.count()) === 0) {
-    const email = (process.env.ADMIN_EMAIL || "admin@example.com").toLowerCase();
-    const password = process.env.ADMIN_PASSWORD || "change-this-password";
-    await prisma.adminUser.create({ data: { email, name: "Administrator", passwordHash: await bcrypt.hash(password, 12) } });
-    console.log(`✓ admin created: ${email}  (change the password after first sign-in)`);
+  } else if (admins === 0) {
+    await prisma.adminUser.create({
+      data: { email: "admin@example.com", name: "Administrator", passwordHash: await bcrypt.hash("change-this-password", 12) },
+    });
+    console.log("✓ local admin created: admin@example.com / change-this-password");
   }
 
   if (process.env.SEED_DEMO === "1" && (await prisma.event.count()) === 0) {
