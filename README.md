@@ -2,7 +2,7 @@
 
 The official website, built from the approved design, plus an admin panel for managing all content.
 
-**Stack:** Next.js 15 (App Router) · React 19 · Tailwind CSS 4 · Framer Motion · Prisma (SQLite by default) · TypeScript
+**Stack:** Next.js 15 (App Router) · React 19 · Tailwind CSS 4 · Framer Motion · Prisma + PostgreSQL · Vercel Blob (or local disk) for uploads · TypeScript
 
 ## Features
 
@@ -23,38 +23,36 @@ The official website, built from the approved design, plus an admin panel for ma
 - **Media library:** upload images, videos and PDFs (up to 200 MB each), copy their URLs, and delete them.
 - **Admins:** change your password and add or remove administrators.
 
-## Getting started
+## Deploying on Vercel
+
+1. **Database:** in your Vercel project, go to **Storage → Create Database → Neon (Postgres)** and connect it to the project. This adds `DATABASE_URL` for you.
+2. **File storage:** go to **Storage → Create → Blob** and connect it. This adds `BLOB_READ_WRITE_TOKEN`. Photos and videos then upload straight from the browser to Blob, with no size limit from Vercel's server.
+3. **Environment variables:** under **Settings → Environment Variables**, add:
+   - `AUTH_SECRET`: a long random string (`openssl rand -base64 32`)
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the first admin login
+   - `NEXT_PUBLIC_SITE_URL`: e.g. `https://aecdmet.vercel.app`
+4. **Redeploy** (Deployments → ⋯ → Redeploy). The `vercel-build` script creates the tables, seeds the history milestones and cadet programmes, and creates the admin.
+
+If `DATABASE_URL` is missing, the site still deploys and shows its default text, but the forms and admin panel won't work until a database is connected.
+
+## Running locally
+
+You need a Postgres database. Any local install, Docker (`docker run -e POSTGRES_PASSWORD=aec -p 5432:5432 postgres`), or the same Neon database works.
 
 ```bash
-cp .env.example .env      # then edit AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+cp .env.example .env      # set DATABASE_URL, AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
 npm install
-npm run setup             # creates the database and seeds milestones, cadet programmes and the first admin
-npm run dev               # http://localhost:3000  — admin at http://localhost:3000/admin
+npm run setup             # creates tables and seeds milestones, cadet programmes and the first admin
+npm run dev               # http://localhost:3000, admin at /admin
 ```
 
-Optional sample events and news, so you can preview layouts (they are labelled "Sample" — delete them from the admin panel):
+To add clearly labelled sample events and news for previewing layouts: `SEED_DEMO=1 npm run db:seed`
 
-```bash
-SEED_DEMO=1 npm run db:seed
-```
+To create or reset an admin: `npm run admin:create -- you@example.com "a-strong-password" "Your Name"`
 
-To create or reset an admin from the command line:
+## Other hosting (VPS etc.)
 
-```bash
-npm run admin:create -- you@example.com "a-strong-password" "Your Name"
-```
-
-## Production
-
-```bash
-npm run build
-npm start                 # port 3000; put it behind nginx/Caddy with HTTPS
-```
-
-- Set a long random `AUTH_SECRET` (`openssl rand -base64 32`).
-- Uploaded files are stored in `UPLOAD_DIR` (default `./uploads`) and served from `/uploads/...`. Back up this folder and the database together.
-- Hosting: any Node.js server or VPS with a persistent disk works as-is (for example a VPS with PM2, Railway or Render with a disk). Serverless hosts such as Vercel have no persistent disk, so you would need to switch to Postgres (change `provider` in `prisma/schema.prisma`) and an object store for uploads.
-- Admin sessions use secure cookies in production, so serve the site over HTTPS.
+`npm run build && npm start` behind nginx or Caddy with HTTPS. Without `BLOB_READ_WRITE_TOKEN`, uploads are saved to `UPLOAD_DIR` (default `./uploads`). Back up that folder together with the database.
 
 ## Project layout
 

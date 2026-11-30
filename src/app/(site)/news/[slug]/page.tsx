@@ -13,7 +13,7 @@ import { formatDate, paragraphs } from "@/lib/utils";
 
 type P = { params: Promise<{ slug: string }> };
 
-const load = (slug: string) => prisma.newsPost.findFirst({ where: { slug, published: true } });
+const load = (slug: string) => prisma.newsPost.findFirst({ where: { slug, published: true } }).catch(() => null);
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const n = await load((await params).slug);
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function NewsArticle({ params }: P) {
   const n = await load((await params).slug);
   if (!n) notFound();
-  const more = await prisma.newsPost.findMany({ where: { published: true, NOT: { id: n.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 });
+  const more = await prisma.newsPost.findMany({ where: { published: true, NOT: { id: n.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 }).catch(() => []);
 
   return (
     <>

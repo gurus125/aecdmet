@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/auth";
-import { saveUpload } from "@/lib/uploads";
+import { saveUpload, storageMissing, STORAGE_MISSING_MSG, useBlob } from "@/lib/uploads";
 
 export const runtime = "nodejs";
+
+/** Tells the admin UI which upload path to use. */
+export async function GET() {
+  if (!(await getAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  return NextResponse.json({ blob: useBlob(), error: storageMissing() ? STORAGE_MISSING_MSG : null });
+}
 
 export async function POST(req: Request) {
   if (!(await getAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });

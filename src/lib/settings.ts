@@ -182,7 +182,13 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
 export type Settings = Record<string, Record<string, string>>;
 
 export const getSettings = cache(async (): Promise<Settings> => {
-  const rows = await prisma.setting.findMany();
+  let rows: { key: string; value: string }[] = [];
+  try {
+    rows = await prisma.setting.findMany();
+  } catch (e) {
+    // Database unreachable or not set up: render the site with default copy instead of crashing.
+    console.error("[settings] could not load settings, using defaults:", (e as Error).message);
+  }
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const out: Settings = {};
   for (const g of SETTINGS_GROUPS) {

@@ -4,7 +4,15 @@ import { useRef, useState } from "react";
 import { FileText, Film, ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { cn, isVideoFile, videoEmbedUrl, youtubeThumb } from "@/lib/utils";
 
-export function uploadFile(file: File, onProgress?: (p: number) => void): Promise<string> {
+let uploadMode: Promise<{ blob: boolean; error: string | null }> | null = null;
+function getUploadMode() {
+  uploadMode ??= fetch("/api/admin/upload")
+    .then((r) => r.json())
+    .catch(() => ({ blob: false, error: null }));
+  return uploadMode;
+}
+
+function xhrUpload(file: File, onProgress?: (p: number) => void): Promise<string> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const fd = new FormData();
@@ -17,12 +25,34 @@ export function uploadFile(file: File, onProgress?: (p: number) => void): Promis
         if (xhr.status >= 200 && xhr.status < 300) resolve(j.url);
         else reject(new Error(j.error || "Upload failed"));
       } catch {
-        reject(new Error("Upload failed"));
+        reject(new Error(xhr.status === 413 ? "File too large for the server" : "Upload failed"));
       }
     };
     xhr.onerror = () => reject(new Error("Network error"));
     xhr.send(fd);
   });
+}
+
+/** Uploads a file: straight to Vercel Blob when configured, otherwise through the server to disk. */
+export async function uploadFile(file: File, onProgress?: (p: number) => void): Promise<string> {
+  const mode = await getUploadMode();
+  if (mode.error) throw new Error(mode.error);
+  if (!mode.blob) return xhrUpload(file, onProgress);
+  const { upload } = await import("@vercel/blob/client");
+  const now = new Date();
+  const clean = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
+  const b = await upload(`uploads/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${clean}`, file, {
+    access: "public",
+    handleUploadUrl: "/api/admin/blob",
+    multipart: file.size > 8 * 1024 * 1024,
+    onUploadProgress: (e) => onProgress?.(Math.round(e.percentage)),
+  });
+  await fetch("/api/admin/media", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: b.url, name: file.name, mime: file.type, size: file.size }),
+  });
+  return b.url;
 }
 
 const ACCEPT: Record<string, string> = {

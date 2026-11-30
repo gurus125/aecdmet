@@ -11,7 +11,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
   const { status = "all", q = "" } = await searchParams;
   const where = {
     ...(status !== "all" ? { status } : {}),
-    ...(q ? { OR: [{ fullName: { contains: q } }, { email: { contains: q } }, { batch: { contains: q } }] } : {}),
+    ...(q ? { OR: [{ fullName: { contains: q, mode: "insensitive" as const } }, { email: { contains: q, mode: "insensitive" as const } }, { batch: { contains: q, mode: "insensitive" as const } }] } : {}),
   };
   const rows = await prisma.membershipApplication.findMany({ where, orderBy: { createdAt: "desc" } });
   return (

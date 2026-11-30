@@ -1,12 +1,12 @@
 // AEC-DMET data model.
-// SQLite by default. For Postgres: change provider to "postgresql" and set DATABASE_URL.
+// PostgreSQL (works with Vercel Postgres / Neon, Supabase, or any Postgres server).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

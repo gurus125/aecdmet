@@ -4,14 +4,12 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { unlink } from "node:fs/promises";
-import path from "node:path";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getResource } from "@/lib/resources";
 import { SETTINGS_GROUPS } from "@/lib/settings";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from "@/lib/session";
-import { UPLOAD_DIR } from "@/lib/uploads";
+import { isAllowedUrl, removeStoredFile } from "@/lib/uploads";
 import { slugify } from "@/lib/utils";
 import type { Field } from "@/lib/fields";
 
@@ -33,6 +31,9 @@ export async function login(_: { error: string }, fd: FormData) {
     return { error: "Incorrect email or password." };
   }
   attempts.delete(email);
+  if (process.env.NODE_ENV === "production" && (process.env.AUTH_SECRET ?? "").length < 16) {
+    return { error: "Server not configured: set the AUTH_SECRET environment variable (16+ characters) and redeploy." };
+  }
   const token = await signSession({ sub: user.id, email: user.email, name: user.name });
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -146,13 +147,13 @@ export async function moveResource(key: string, id: string, dir: -1 | 1) {
 /** Creates gallery items from already-uploaded file URLs. */
 export async function bulkAddGallery(urls: string[], eventId: string | null) {
   await requireAdmin();
-  const clean = urls.filter((u) => typeof u === "string" && u.startsWith("/uploads/"));
+  const clean = urls.filter((u) => typeof u === "string" && isAllowedUrl(u));
   const max = await prisma.galleryItem.aggregate({ _max: { order: true } });
   let order = (max._max.order ?? 0) + 10;
   await prisma.galleryItem.createMany({
     data: clean.map((url) => ({
       url,
-      type: /\.(mp4|webm|ogg|mov|m4v)$/i.test(url) ? "video" : "image",
+      type: /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url) ? "video" : "image",
       eventId: eventId || null,
       order: (order += 10),
     })),
@@ -216,8 +217,7 @@ export async function deleteMedia(id: string) {
   await requireAdmin();
   const m = await prisma.mediaFile.findUnique({ where: { id } });
   if (!m) return;
-  const file = path.resolve(UPLOAD_DIR, m.url.replace(/^\/uploads\//, ""));
-  if (file.startsWith(UPLOAD_DIR + path.sep)) await unlink(file).catch(() => {});
+  await removeStoredFile(m.url);
   await prisma.mediaFile.delete({ where: { id } });
   revalidatePath("/admin/media");
 }

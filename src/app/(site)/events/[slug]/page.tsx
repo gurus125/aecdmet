@@ -18,7 +18,7 @@ async function load(slug: string) {
   return prisma.event.findFirst({
     where: { slug, published: true },
     include: { gallery: { where: { published: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }] } },
-  });
+  }).catch(() => null);
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function EventPage({ params }: P) {
   const e = await load((await params).slug);
   if (!e) notFound();
-  const more = await prisma.event.findMany({ where: { published: true, NOT: { id: e.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 });
+  const more = await prisma.event.findMany({ where: { published: true, NOT: { id: e.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 }).catch(() => []);
 
   return (
     <>
