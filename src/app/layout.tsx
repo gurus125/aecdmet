@@ -17,8 +17,20 @@ const playfair = localFont({
   display: "swap",
 });
 
+/** Tolerates values like "aecdmet.vercel.app", stray quotes/spaces, or nothing at all. */
+function siteUrl() {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || "localhost:3000")
+    .trim()
+    .replace(/^["']|["']$/g, "");
+  try {
+    return new URL(/^https?:\/\//.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: siteUrl(),
   title: {
     default: "AEC-DMET | Association of Ex-Cadets of DMET Kolkata",
     template: "%s | AEC-DMET",
