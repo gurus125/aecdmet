@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #102a43;
+  --color-navy-deep: #0b1e31;
+  --color-navy-ink: #081726;
+  --color-navy-soft: #1b4266;
+  --color-ink: #182b3a;
+  --color-body: #3e5060;
+  --color-muted: #6b7c8c;
+  --color-gold: #c6a15b;
+  --color-gold-ink: #85642a;
+  --color-gold-soft: #ece2cc;
+  --color-paper: #f7f8fa;
+  --color-mist: #edf0f5;
+  --color-line: #dfe4ea;
+  --color-danger: #a33a32;
+  --color-success: #2f6b4f;
+
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-lift: 0 2px 4px rgb(16 42 67 / 0.06), 0 28px 60px -28px rgb(16 42 67 / 0.4);
+
+  --animate-drift: drift 60s linear infinite;
+  --animate-bob: bob 7s ease-in-out infinite;
+  --animate-shimmer: shimmer 9s ease-in-out infinite;
+  --animate-kenburns: kenburns 30s ease-in-out infinite alternate;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-scroll-hint: scrollhint 2.2s ease-in-out infinite;
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(-0.4deg); }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.8; }
+  }
+  @keyframes kenburns {
+    from { transform: scale(1.02) translate3d(0, 0, 0); }
+    to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes scrollhint {
+    0% { transform: translateY(0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(14px); opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-white font-sans text-body;
+  }
+  h1, h2, h3, h4 {
+    @apply font-serif text-navy;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-navy);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10;
+  }
+  .eyebrow {
+    @apply flex items-center gap-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-gold-ink;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-px w-8 bg-gold;
+  }
+  .eyebrow-light {
+    @apply text-gold;
+  }
+  .divider-diamond {
+    @apply mt-5 flex items-center gap-2;
+  }
+  .divider-diamond::before,
+  .divider-diamond::after {
+    content: "";
+    @apply block h-px w-6 bg-gold;
+  }
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-[2px] px-6 py-3.5 text-[12px] font-semibold tracking-[0.16em] uppercase transition-all duration-300;
+  }
+  .btn svg {
+    @apply transition-transform duration-300;
+  }
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+  .btn-gold {
+    @apply bg-gold text-navy hover:bg-[#d4b26f] hover:shadow-[0_12px_30px_-12px_rgb(198_161_91/0.7)];
+  }
+  .btn-navy {
+    @apply bg-navy text-white hover:bg-navy-soft;
+  }
+  .btn-ghost-light {
+    @apply border border-white/30 text-white hover:border-gold hover:text-gold;
+  }
+  .btn-ghost {
+    @apply border border-navy/25 text-navy hover:border-navy hover:bg-navy hover:text-white;
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.16em] uppercase text-navy transition-colors hover:text-gold-ink;
+  }
+  .link-arrow svg {
+    @apply transition-transform duration-300;
+  }
+  .link-arrow:hover svg {
+    transform: translateX(4px);
+  }
+  .prose-aec p {
+    @apply mb-5 leading-relaxed;
+  }
+  .prose-aec p:first-child::first-letter {
+    @apply float-left mr-3 mt-1 font-serif text-6xl leading-[0.8] text-navy;
+  }
+  .grid-lines {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .field {
+    @apply w-full rounded-[2px] border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink transition outline-none placeholder:text-muted/60 focus:border-navy focus:ring-2 focus:ring-gold/30;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink;
+  }
+  .img-zoom img {
+    @apply transition-transform duration-[1200ms] ease-[var(--ease-out-soft)];
+  }
+  .img-zoom:hover img {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Used directly from inline styles (outside Tailwind utilities) */
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

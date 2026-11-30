@@ -1,0 +1,130 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { FileText, Film, ImageIcon, Loader2, Upload, X } from "lucide-react";
+import { cn, isVideoFile, videoEmbedUrl, youtubeThumb } from "@/lib/utils";
+
+export function uploadFile(file: File, onProgress?: (p: number) => void): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const fd = new FormData();
+    fd.append("file", file);
+    xhr.open("POST", "/api/admin/upload");
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      try {
+        const j = JSON.parse(xhr.responseText);
+        if (xhr.status >= 200 && xhr.status < 300) resolve(j.url);
+        else reject(new Error(j.error || "Upload failed"));
+      } catch {
+        reject(new Error("Upload failed"));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.send(fd);
+  });
+}
+
+const ACCEPT: Record<string, string> = {
+  image: "image/*",
+  video: "video/mp4,video/webm,video/ogg,video/quicktime",
+  file: "application/pdf,image/*",
+  media: "image/*,video/mp4,video/webm,video/ogg,video/quicktime",
+};
+
+export function MediaInput({ name, defaultValue, kind, invalid }: { name: string; defaultValue?: string; kind: "image" | "video" | "file" | "media"; invalid?: boolean }) {
+  const [value, setValue] = useState(defaultValue ?? "");
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [drag, setDrag] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  const handle = async (file?: File) => {
+    if (!file) return;
+    setError("");
+    setProgress(0);
+    try {
+      setValue(await uploadFile(file, setProgress));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  const embed = value ? videoEmbedUrl(value) : null;
+  const isVid = value && (isVideoFile(value) || embed);
+  const isImg = value && !isVid && /\.(png|jpe?g|webp|gif|avif|svg)(\?|$)/i.test(value);
+  const thumb = embed ? youtubeThumb(value) : null;
+
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDrag(true);
+      }}
+      onDragLeave={() => setDrag(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDrag(false);
+        handle(e.dataTransfer.files?.[0]);
+      }}
+      className={cn("rounded-md border border-dashed p-3 transition-colors", drag ? "border-gold bg-gold-soft/40" : invalid ? "border-danger" : "border-slate-300 bg-slate-50")}
+    >
+      <div className="flex items-start gap-4">
+        <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded bg-slate-200 text-slate-400">
+          {isImg ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={value} alt="" className="h-full w-full object-cover" />
+          ) : thumb ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={thumb} alt="" className="h-full w-full object-cover" />
+          ) : isVid ? (
+            isVideoFile(value) ? <video src={value} muted className="h-full w-full object-cover" /> : <Film size={24} />
+          ) : value ? (
+            <FileText size={24} />
+          ) : kind === "video" ? (
+            <Film size={24} />
+          ) : (
+            <ImageIcon size={24} />
+          )}
+        </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex gap-2">
+            <input
+              name={name}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={kind === "video" || kind === "media" ? "Upload, or paste a URL / YouTube link" : "Upload, or paste a URL"}
+              className="min-w-0 flex-1 rounded border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-navy"
+            />
+            {value && (
+              <button type="button" onClick={() => setValue("")} className="rounded border border-slate-300 bg-white px-2 text-slate-500 hover:text-danger" aria-label="Clear">
+                <X size={16} />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              disabled={progress !== null}
+              className="inline-flex items-center gap-2 rounded bg-navy px-3 py-1.5 text-xs font-medium text-white hover:bg-navy-soft disabled:opacity-60"
+            >
+              {progress !== null ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+              {progress !== null ? `Uploading ${progress}%` : "Upload file"}
+            </button>
+            <span className="text-xs text-slate-500">or drag & drop here</span>
+          </div>
+          {progress !== null && (
+            <div className="h-1 overflow-hidden rounded bg-slate-200">
+              <div className="h-full bg-gold transition-all" style={{ width: `${progress}%` }} />
+            </div>
+          )}
+          {error && <p className="text-xs text-danger">{error}</p>}
+          <input ref={input} type="file" accept={ACCEPT[kind]} className="hidden" onChange={(e) => handle(e.target.files?.[0])} />
+        </div>
+      </div>
+    </div>
+  );
+}

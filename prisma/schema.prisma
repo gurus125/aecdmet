@@ -1,0 +1,182 @@
+// AEC-DMET data model.
+// SQLite by default. For Postgres: change provider to "postgresql" and set DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String   @default("Administrator")
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+/// Key/value site settings edited from Admin → Settings
+model Setting {
+  key   String @id
+  value String
+}
+
+model Milestone {
+  id          String   @id @default(cuid())
+  year        String
+  title       String
+  summary     String
+  description String   @default("")
+  image       String   @default("")
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model CommitteeMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  /// "office" (office-bearer) or "member" (executive committee member)
+  group     String   @default("office")
+  batch     String   @default("")
+  bio       String   @default("")
+  photo     String   @default("")
+  email     String   @default("")
+  linkedin  String   @default("")
+  showOnHome Boolean @default(false)
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  title     String
+  category  String
+  date      DateTime?
+  venue     String        @default("")
+  summary   String        @default("")
+  body      String        @default("")
+  cover     String        @default("")
+  video     String        @default("")
+  featured  Boolean       @default(false)
+  published Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  gallery   GalleryItem[]
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  /// "image" or "video"
+  type      String   @default("image")
+  url       String
+  thumbnail String   @default("")
+  caption   String   @default("")
+  eventId   String?
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model NewsPost {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  title     String
+  category  String
+  date      DateTime?
+  excerpt   String    @default("")
+  body      String    @default("")
+  image     String    @default("")
+  featured  Boolean   @default(false)
+  published Boolean   @default(true)
+  createdAt DateTime  @default(now())
+}
+
+model ArchiveItem {
+  id        String   @id @default(cuid())
+  /// "document", "photograph" or "clipping"
+  kind      String   @default("photograph")
+  title     String
+  year      String   @default("")
+  caption   String   @default("")
+  image     String   @default("")
+  file      String   @default("")
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model MembershipCategory {
+  id          String   @id @default(cuid())
+  name        String
+  fee         String   @default("")
+  description String   @default("")
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model CadetProgram {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  status      String   @default("Status to be confirmed")
+  image       String   @default("")
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model MembershipApplication {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String
+  phone        String
+  institute    String
+  batch        String
+  yearOfPassing String
+  profession   String
+  organisation String   @default("")
+  country      String
+  category     String
+  additional   String   @default("")
+  /// "pending", "approved", "rejected"
+  status       String   @default("pending")
+  adminNotes   String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  phone     String   @default("")
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model MediaFile {
+  id        String   @id @default(cuid())
+  url       String
+  name      String
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+}

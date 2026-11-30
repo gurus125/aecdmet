@@ -1,0 +1,99 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
+import { PageHero } from "@/components/site/PageHero";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
+import { getSettings } from "@/lib/settings";
+import { q } from "@/lib/queries";
+import { paragraphs } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Cadet Support", description: "Strengthening the relationship between experienced alumni and future maritime professionals." };
+
+export default async function CadetPage() {
+  const [s, programs] = await Promise.all([getSettings(), q.cadet()]);
+  const c = s.cadet;
+  const images = programs.filter((p) => p.image);
+
+  return (
+    <>
+      <PageHero
+        eyebrow="Cadet Support"
+        title="Supporting the Next Generation"
+        subtitle="Strengthening the relationship between experienced alumni and future maritime professionals."
+        crumbs={[{ label: "Cadet Support" }]}
+        art="/art/chart.svg"
+      />
+      <section className="overflow-hidden py-24 sm:py-32">
+        <div className="container-x grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
+          <div>
+            <SectionHeading eyebrow="Alumni and Cadets" title="Experience, passed on" />
+            <Reveal delay={0.1} className="mt-8 space-y-5 text-[17px] leading-relaxed">
+              <p className="text-xl text-ink">{c.intro}</p>
+              {paragraphs(c.details).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </Reveal>
+          </div>
+          <CurtainReveal className="aspect-[4/3] shadow-lift">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.image || "/art/vessel-profile.svg"} alt={c.image ? "Mentorship session" : ""} className="h-full w-full object-cover" />
+          </CurtainReveal>
+        </div>
+      </section>
+
+      <section className="grid-lines bg-navy py-24 text-white sm:py-32">
+        <div className="container-x">
+          <SectionHeading
+            light
+            eyebrow="Areas of Engagement"
+            title="How alumni can support future maritime professionals"
+            description="Programme details are published here as they are confirmed by the association."
+          />
+          <Stagger className="mt-14 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {programs.map((p, i) => (
+              <StaggerItem key={p.id} className="group relative h-full overflow-hidden bg-navy p-8 transition-colors duration-500 hover:bg-navy-soft sm:p-10">
+                <span className="absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-gold transition-transform duration-700 group-hover:scale-y-100" />
+                <p className="font-serif text-3xl text-gold">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-6 text-2xl text-white">{p.title}</h3>
+                <p className="mt-3 leading-relaxed text-white/70">{p.description}</p>
+                {p.status && <p className="mt-6 inline-block border border-white/20 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-white/60 uppercase">{p.status}</p>}
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {images.length > 0 && (
+        <section className="py-6">
+          <Stagger className="grid gap-2 px-2 sm:grid-cols-3">
+            {images.slice(0, 3).map((p) => (
+              <StaggerItem key={p.id} className="img-zoom aspect-[4/3] overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-cover" />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </section>
+      )}
+
+      <section className="py-24 sm:py-32">
+        <div className="container-x">
+          <Reveal className="relative overflow-hidden bg-paper p-10 text-center sm:p-16">
+            <p className="eyebrow mb-6 justify-center">Get Involved</p>
+            <h2 className="mx-auto max-w-2xl text-4xl sm:text-5xl">Would you like to support present cadets?</h2>
+            <p className="mx-auto mt-6 max-w-xl text-lg">Ex-cadets interested in mentoring, guidance or knowledge-sharing are welcome to contact the association.</p>
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
+              <Link href="/contact" className="btn btn-navy">
+                Contact the Association <ArrowRight size={14} />
+              </Link>
+              <Link href="/membership#apply" className="btn btn-ghost">
+                Become a Member
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </>
+  );
+}

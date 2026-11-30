@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
+import { PageHero } from "@/components/site/PageHero";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
+import { NewsCard } from "@/components/site/Cards";
+import { ShareButtons } from "@/components/site/ShareButtons";
+import { newsCategoryLabel } from "@/lib/categories";
+import { prisma } from "@/lib/db";
+import { formatDate, paragraphs } from "@/lib/utils";
+
+type P = { params: Promise<{ slug: string }> };
+
+const load = (slug: string) => prisma.newsPost.findFirst({ where: { slug, published: true } });
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const n = await load((await params).slug);
+  return n ? { title: n.title, description: n.excerpt || undefined, openGraph: n.image ? { images: [n.image] } : undefined } : {};
+}
+
+export default async function NewsArticle({ params }: P) {
+  const n = await load((await params).slug);
+  if (!n) notFound();
+  const more = await prisma.newsPost.findMany({ where: { published: true, NOT: { id: n.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 });
+
+  return (
+    <>
+      <PageHero
+        eyebrow={newsCategoryLabel(n.category)}
+        title={n.title}
+        subtitle={n.date ? formatDate(n.date) : undefined}
+        crumbs={[{ href: "/news", label: "News" }, { label: "Article" }]}
+        art="/art/document.svg"
+      />
+      <article className="py-20 sm:py-28">
+        <div className="mx-auto max-w-3xl px-5">
+          {n.image && (
+            <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={n.image} alt={n.title} className="h-full w-full object-cover" />
+            </CurtainReveal>
+          )}
+          {n.excerpt && (
+            <Reveal>
+              <p className="mb-8 font-serif text-2xl leading-relaxed text-navy">{n.excerpt}</p>
+            </Reveal>
+          )}
+          <Reveal className="text-[17px] leading-relaxed text-ink [&>p]:mb-5">
+            {paragraphs(n.body).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </Reveal>
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
+            <Link href="/news" className="link-arrow">
+              <ArrowLeft size={14} /> All news
+            </Link>
+            <ShareButtons title={n.title} />
+          </div>
+        </div>
+      </article>
+      {more.length > 0 && (
+        <section className="bg-paper py-20 sm:py-28">
+          <div className="container-x">
+            <SectionHeading eyebrow="More News" title="Further updates" />
+            <Stagger className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-3">
+              {more.map((m, i) => (
+                <StaggerItem key={m.id}>
+                  <NewsCard n={m} i={i} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
