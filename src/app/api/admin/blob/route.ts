@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getAdmin } from "@/lib/auth";
-import { ALLOWED_TYPES, MAX_BYTES } from "@/lib/uploads";
+import { ALLOWED_TYPES, MAX_BYTES, blobToken } from "@/lib/uploads";
 
 export const runtime = "nodejs";
 
@@ -10,6 +10,7 @@ export async function POST(req: Request) {
   const body = (await req.json()) as HandleUploadBody;
   try {
     const json = await handleUpload({
+      token: blobToken(),
       body,
       request: req,
       onBeforeGenerateToken: async () => {

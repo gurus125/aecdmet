@@ -7,10 +7,21 @@ import { prisma } from "./db";
 export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "./uploads");
 
 /** Vercel Blob is used whenever its token is present (required on Vercel, whose disk is read-only). */
-export const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+/**
+ * Finds the Vercel Blob token. Normally BLOB_READ_WRITE_TOKEN, but Vercel prefixes it with whatever
+ * "custom prefix" was chosen when connecting the store (e.g. STORAGE_READ_WRITE_TOKEN), so accept any of those.
+ */
+export function blobToken(): string | undefined {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
+  for (const [k, v] of Object.entries(process.env)) {
+    if (k.endsWith("READ_WRITE_TOKEN") && v?.startsWith("vercel_blob_rw_")) return v;
+  }
+  return undefined;
+}
+export const blobEnabled = () => !!blobToken();
 export const storageMissing = () => !!process.env.VERCEL && !blobEnabled();
 export const STORAGE_MISSING_MSG =
-  "File storage is not set up. In Vercel open Storage → Create → Blob and connect it to this project, then redeploy.";
+  "File storage is not connected. In Vercel: Storage → your Blob store → Connect Project → choose this project (Production + Preview), then Deployments → Redeploy.";
 
 export const MIME: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -57,7 +68,7 @@ export async function saveUpload(file: File) {
   let url: string;
   if (blobEnabled()) {
     const { put } = await import("@vercel/blob");
-    const b = await put(`uploads/${sub}/${base}${ext}`, file, { access: "public", addRandomSuffix: true, contentType: MIME[ext] });
+    const b = await put(`uploads/${sub}/${base}${ext}`, file, { access: "public", addRandomSuffix: true, contentType: MIME[ext], token: blobToken() });
     url = b.url;
   } else {
     const name = `${base}-${randomBytes(4).toString("hex")}${ext}`;
@@ -76,6 +87,6 @@ export async function removeStoredFile(url: string) {
     if (file.startsWith(UPLOAD_DIR + path.sep)) await unlink(file).catch(() => {});
   } else if (blobEnabled() && isAllowedUrl(url)) {
     const { del } = await import("@vercel/blob");
-    await del(url).catch(() => {});
+    await del(url, { token: blobToken() }).catch(() => {});
   }
 }
