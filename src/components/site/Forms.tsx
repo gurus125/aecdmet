@@ -3,8 +3,8 @@
 import { submitWith } from "@/lib/useSubmit";
 import { useActionState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { submitContact, submitMembership, type FormState } from "@/app/(site)/actions";
+import { ArrowRight, CheckCircle2, Loader2, Send } from "lucide-react";
+import { submitContact, submitMembership, submitRsvp, subscribe, type FormState } from "@/app/(site)/actions";
 import { cn } from "@/lib/utils";
 
 const INITIAL: FormState = { ok: false, message: "" };
@@ -42,14 +42,19 @@ function F({
   );
 }
 
-function Success({ message }: { message: string }) {
+function Success({ message, payUrl, title = "Received with thanks" }: { message: string; payUrl?: string; title?: string }) {
   return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center px-6 py-16 text-center">
       <motion.div initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, delay: 0.1 }}>
         <CheckCircle2 size={56} className="text-gold" strokeWidth={1.3} />
       </motion.div>
-      <p className="mt-6 font-serif text-3xl text-navy">Received with thanks</p>
+      <p className="mt-6 font-serif text-3xl text-navy">{title}</p>
       <p className="mt-3 max-w-md">{message}</p>
+      {payUrl && (
+        <a href={payUrl} className="btn btn-gold mt-8">
+          Pay membership fee now <ArrowRight size={14} />
+        </a>
+      )}
     </motion.div>
   );
 }
@@ -80,7 +85,7 @@ function Banner({ state }: { state: FormState }) {
 export function MembershipForm({ categories }: { categories: string[] }) {
   const [state, action, pending] = useActionState(submitMembership, INITIAL);
   const e = state.errors;
-  if (state.ok) return <Success message={state.message} />;
+  if (state.ok) return <Success message={state.message} payUrl={state.payUrl} />;
   return (
     <form action={action} onSubmit={submitWith(action)} className="relative space-y-10" noValidate>
       <Honeypot />
@@ -181,6 +186,74 @@ export function ContactForm() {
           {pending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Send Message
         </button>
       </div>
+    </form>
+  );
+}
+
+export function NewsletterForm({ dark = true }: { dark?: boolean }) {
+  const [state, action, pending] = useActionState(subscribe, INITIAL);
+  if (state.ok)
+    return (
+      <p className={cn("flex items-center gap-2 text-sm", dark ? "text-white/80" : "text-ink")}>
+        <CheckCircle2 size={16} className="text-gold" /> {state.message}
+      </p>
+    );
+  return (
+    <form action={action} onSubmit={submitWith(action)} className="relative" noValidate>
+      <Honeypot />
+      <div className={cn("flex overflow-hidden rounded-[2px] border", dark ? "border-white/20" : "border-line")}>
+        <label htmlFor="nl-email" className="sr-only">
+          Email address
+        </label>
+        <input
+          id="nl-email"
+          name="email"
+          type="email"
+          required
+          placeholder="Your email address"
+          className={cn("min-w-0 flex-1 bg-transparent px-4 py-3 text-sm outline-none", dark ? "text-white placeholder:text-white/40" : "text-ink")}
+        />
+        <button type="submit" disabled={pending} className="bg-gold px-4 text-[11px] font-semibold tracking-[0.14em] text-navy uppercase transition hover:bg-[#d4b26f] disabled:opacity-60">
+          {pending ? <Loader2 size={14} className="animate-spin" /> : "Subscribe"}
+        </button>
+      </div>
+      {state.message && !state.ok && <p className="mt-2 text-xs text-[#e6a19b]">{state.message}</p>}
+    </form>
+  );
+}
+
+export function RsvpForm({ eventId, placesLeft }: { eventId: string; placesLeft: number | null }) {
+  const [state, action, pending] = useActionState(submitRsvp.bind(null, eventId), INITIAL);
+  const e = state.errors;
+  if (state.ok) return <Success title="See you there" message={state.message} />;
+  return (
+    <form action={action} onSubmit={submitWith(action)} className="relative grid gap-4" noValidate>
+      <Honeypot />
+      <Banner state={state} />
+      {placesLeft !== null && <p className="text-sm text-gold-ink">{placesLeft} place{placesLeft === 1 ? "" : "s"} left</p>}
+      <F name="fullName" label="Full Name" required errors={e}>
+        <input id="fullName" name="fullName" className={cn("field", e?.fullName && "border-danger")} required />
+      </F>
+      <F name="email" label="Email" required errors={e}>
+        <input id="email" name="email" type="email" className={cn("field", e?.email && "border-danger")} required />
+      </F>
+      <div className="grid grid-cols-2 gap-4">
+        <F name="phone" label="Phone" optional errors={e}>
+          <input id="phone" name="phone" type="tel" className="field" />
+        </F>
+        <F name="batch" label="Batch" optional errors={e}>
+          <input id="batch" name="batch" className="field" />
+        </F>
+      </div>
+      <F name="guests" label="Guests accompanying you" errors={e}>
+        <input id="guests" name="guests" type="number" min={0} max={10} defaultValue={0} className="field max-w-28" />
+      </F>
+      <F name="note" label="Note" optional errors={e}>
+        <textarea id="note" name="note" rows={2} className="field" />
+      </F>
+      <button type="submit" disabled={pending} className="btn btn-navy disabled:opacity-60">
+        {pending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Register
+      </button>
     </form>
   );
 }

@@ -2,7 +2,9 @@
 import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "aec_admin";
+export const MEMBER_COOKIE = "aec_member";
 const MAX_AGE = 60 * 60 * 12; // 12 hours
+export const MEMBER_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 function key() {
   const s = process.env.AUTH_SECRET;
@@ -13,21 +15,24 @@ function key() {
   return new TextEncoder().encode(s);
 }
 
+export type Kind = "admin" | "member";
 export type Session = { sub: string; email: string; name: string };
 
-export async function signSession(s: Session) {
-  return new SignJWT({ email: s.email, name: s.name })
+export async function signSession(s: Session, kind: Kind = "admin") {
+  return new SignJWT({ email: s.email, name: s.name, kind })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(s.sub)
     .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
+    .setExpirationTime(`${kind === "member" ? MEMBER_MAX_AGE : MAX_AGE}s`)
     .sign(key());
 }
 
-export async function verifySession(token?: string | null): Promise<Session | null> {
+/** Verifies a token and that it was issued for the expected kind (a member token is never an admin token). */
+export async function verifySession(token?: string | null, kind: Kind = "admin"): Promise<Session | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
+    if (payload.kind !== kind) return null;
     return { sub: String(payload.sub), email: String(payload.email), name: String(payload.name) };
   } catch {
     return null;

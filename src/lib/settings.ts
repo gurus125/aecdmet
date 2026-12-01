@@ -73,7 +73,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
       },
       { name: "statCountries", label: "Statistic: countries represented", type: "text", default: "" },
       { name: "statYears", label: "Statistic: years of legacy", type: "text", default: "" },
-      { name: "presidentMessage", label: "President's message", type: "textarea", default: "" },
+      { name: "presidentMessage", label: "President's message", type: "richtext", default: "" },
       { name: "presidentName", label: "President's name", type: "text", default: "" },
       { name: "presidentPhoto", label: "President's photograph", type: "image", default: "" },
       { name: "presidentSignature", label: "President's signature (transparent PNG)", type: "image", default: "" },
@@ -101,7 +101,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
       {
         name: "associationHistory",
         label: "The association's own history (founding, registration, milestones)",
-        type: "textarea",
+        type: "richtext",
         default: "",
       },
       { name: "aboutImage", label: "Association gathering photograph", type: "image", default: "" },
@@ -122,7 +122,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         default:
           "On 10 August 1949, the Directorate of Marine Engineering Training began operating in Kolkata. Over the decades that followed, the institute evolved — becoming MERI in 1995 and, with the establishment of Indian Maritime University in 2008, part of the university structure. Today it continues as the IMU Kolkata Campus.",
       },
-      { name: "extended", label: "Extended history (blank line between paragraphs)", type: "textarea", default: "" },
+      { name: "extended", label: "Extended history", type: "richtext", default: "" },
       { name: "heroImage", label: "Page banner photograph", type: "image", default: "" },
     ],
   },
@@ -150,7 +150,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         default:
           "Generations of DMET ex-cadets have built careers across the maritime industry. The association sees a natural role in connecting that experience with the cadets who are preparing to follow them.",
       },
-      { name: "details", label: "Programme description (blank line between paragraphs)", type: "textarea", default: "" },
+      { name: "details", label: "Programme description", type: "richtext", default: "" },
       { name: "image", label: "Mentorship photograph", type: "image", default: "" },
     ],
   },
@@ -178,6 +178,30 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     ],
   },
 ];
+
+SETTINGS_GROUPS.push({
+  key: "notifications",
+  label: "Email & notifications",
+  description:
+    "Who is emailed about new applications, messages, payments and registrations. Email sending needs RESEND_API_KEY and EMAIL_FROM to be set in the hosting environment.",
+  fields: [
+    {
+      name: "notifyEmails",
+      label: "Notification emails (comma-separated)",
+      type: "text",
+      default: "",
+      help: "Leave blank to use the contact email from Contact & social.",
+    },
+    { name: "confirmApplicant", label: "Email applicants a confirmation when they apply", type: "checkbox", default: "true" },
+    { name: "confirmContact", label: "Email a copy/acknowledgement to people who use the contact form", type: "checkbox", default: "true" },
+    {
+      name: "newsletterFooter",
+      label: "Newsletter footer text",
+      type: "textarea",
+      default: "You are receiving this because you subscribed to updates from the Association of Ex-Cadets of DMET Kolkata.",
+    },
+  ],
+});
 
 export type Settings = Record<string, Record<string, string>>;
 

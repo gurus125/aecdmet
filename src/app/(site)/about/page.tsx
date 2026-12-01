@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/site/Markdown";
 import type { Metadata } from "next";
 import { ArrowRight, Compass, Eye } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
@@ -7,7 +8,8 @@ import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/M
 import { CTA } from "@/components/site/CTA";
 import { EVENT_CATEGORIES } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
-import { lines, paragraphs } from "@/lib/utils";
+import { lines } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 export const metadata: Metadata = { title: "About Us", description: "Who we are, our purpose and community." };
 
@@ -27,14 +29,12 @@ export default async function AboutPage() {
             <Reveal delay={0.1} className="mt-8 space-y-5 text-[17px] leading-relaxed">
               <p className="text-xl text-ink">{a.intro1}</p>
               <p>{a.intro2}</p>
-              {paragraphs(a.associationHistory).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              <Markdown source={a.associationHistory} />
             </Reveal>
           </div>
           <CurtainReveal className="aspect-[4/5] shadow-lift">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={a.aboutImage || "/art/portrait.svg"} alt={a.aboutImage ? "Association gathering" : ""} className="h-full w-full object-cover" />
+            <img src={img(a.aboutImage, 828) || "/art/portrait.svg"} alt={a.aboutImage ? "Association gathering" : ""} className="h-full w-full object-cover" />
           </CurtainReveal>
         </div>
       </section>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { cn, isVideoFile, videoEmbedUrl, youtubeThumb } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 export type GalleryView = { id: string; type: string; url: string; thumbnail?: string; caption?: string };
 
@@ -65,7 +66,7 @@ export function Gallery({ items, className }: { items: GalleryView[]; className?
                   <video src={t} muted playsInline preload="metadata" className="w-full" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t} alt={g.caption || ""} loading="lazy" className="w-full" />
+                  <img src={img(t, 640)} alt={g.caption || ""} loading="lazy" className="w-full" />
                 )
               ) : (
                 <div className="aspect-video w-full bg-navy" />
@@ -157,7 +158,7 @@ export function Gallery({ items, className }: { items: GalleryView[]; className?
                   )
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={current.url} alt={current.caption || ""} className="max-h-[80vh] w-auto select-none object-contain" draggable={false} />
+                  <img src={img(current.url, 1920)} alt={current.caption || ""} className="max-h-[80vh] w-auto select-none object-contain" draggable={false} />
                 )}
                 <figcaption className="mt-4 flex w-full justify-between gap-4 text-sm text-white/75">
                   <span>{current.caption}</span>

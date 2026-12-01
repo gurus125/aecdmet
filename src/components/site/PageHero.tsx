@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Reveal } from "./Motion";
+import { img } from "@/lib/img";
 
 export function PageHero({
   eyebrow,
@@ -24,7 +25,7 @@ export function PageHero({
       {image ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image} alt="" className="absolute inset-0 h-full w-full animate-kenburns object-cover" />
+          <img src={img(image, 1920)} alt="" className="absolute inset-0 h-full w-full animate-kenburns object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/40" />
         </>
       ) : (

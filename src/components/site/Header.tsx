@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; children?: { href: string; label: string; desc: string }[] };
@@ -80,12 +80,12 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-gold focus:px-3 focus:py-2 focus:text-navy">
         Skip to content
       </a>
-      <div className={cn("container-x flex items-center justify-between transition-all duration-500", scrolled ? "h-[68px]" : "h-[84px]")}>
+      <div className={cn("container-x flex items-center justify-between gap-5 transition-all duration-500", scrolled ? "h-[68px]" : "h-[84px]")}>
         <Link href="/" aria-label={`${siteName} — home`}>
           <Wordmark shortName={shortName} siteName={siteName} logo={logo} />
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
+        <nav className="hidden items-center xl:flex" aria-label="Main">
           {NAV.map((n) =>
             n.children ? (
               <div key={n.label} className="relative" onMouseEnter={() => setDrop(true)} onMouseLeave={() => setDrop(false)}>
@@ -93,7 +93,7 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
                   type="button"
                   aria-expanded={drop}
                   onClick={() => setDrop((d) => !d)}
-                  className={cn("relative flex items-center gap-1 whitespace-nowrap px-2.5 py-2 text-[13.5px] transition-colors min-[1420px]:px-3", isActive(n) ? "text-white" : "text-white/75 hover:text-white")}
+                  className={cn("relative flex items-center gap-1 whitespace-nowrap px-2 py-2 text-[13px] transition-colors min-[1420px]:px-3 min-[1420px]:text-[13.5px]", isActive(n) ? "text-white" : "text-white/75 hover:text-white")}
                 >
                   {n.label}
                   <ChevronDown size={13} className={cn("transition-transform", drop && "rotate-180")} />
@@ -124,7 +124,7 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
               <Link
                 key={n.href}
                 href={n.href}
-                className={cn("relative whitespace-nowrap px-2.5 py-2 text-[13.5px] transition-colors min-[1420px]:px-3", isActive(n) ? "text-white" : "text-white/75 hover:text-white")}
+                className={cn("relative whitespace-nowrap px-2 py-2 text-[13px] transition-colors min-[1420px]:px-3 min-[1420px]:text-[13.5px]", isActive(n) ? "text-white" : "text-white/75 hover:text-white")}
               >
                 {n.label}
                 {isActive(n) && <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-0.5 h-px bg-gold" />}
@@ -134,7 +134,15 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link href="/membership#apply" className="btn btn-gold hidden whitespace-nowrap !px-5 !py-3 sm:inline-flex">
+          <Link
+            href="/members"
+            aria-label="Member login"
+            title="Member login"
+            className={cn("hidden h-10 w-10 items-center justify-center rounded-full border transition-colors sm:flex", pathname.startsWith("/members") ? "border-gold text-gold" : "border-white/25 text-white/80 hover:border-gold hover:text-gold")}
+          >
+            <UserRound size={17} />
+          </Link>
+          <Link href="/membership#apply" className="btn btn-gold hidden whitespace-nowrap !px-4 !py-3 sm:inline-flex min-[1420px]:!px-5">
             Become a Member
           </Link>
           <button
@@ -176,6 +184,9 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
               )}
               <Link href="/membership#apply" className="btn btn-gold mt-8">
                 Become a Member
+              </Link>
+              <Link href="/members" className="btn btn-ghost-light mt-3">
+                <UserRound size={14} /> Member Login
               </Link>
             </nav>
           </motion.div>

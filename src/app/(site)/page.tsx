@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/site/Markdown";
 import { ArrowRight, Quote } from "lucide-react";
 import { HomeHero } from "@/components/site/HomeHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -10,7 +11,7 @@ import { EmptyState } from "@/components/site/EmptyState";
 import { EVENT_CATEGORIES } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { q } from "@/lib/queries";
-import { paragraphs } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 export default async function HomePage() {
   const [s, milestones, committee, events, news, gallery] = await Promise.all([getSettings(), q.milestones(), q.committee(), q.events(), q.news(3), q.gallery(12)]);
@@ -59,7 +60,7 @@ export default async function HomePage() {
             </Reveal>
             <CurtainReveal className="relative aspect-[4/5] shadow-lift">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={h.aboutImage || "/art/body-plan.svg"} alt={h.aboutImage ? "Members of the association at a gathering" : ""} className="h-full w-full object-cover" />
+              <img src={img(h.aboutImage, 828) || "/art/body-plan.svg"} alt={h.aboutImage ? "Members of the association at a gathering" : ""} className="h-full w-full object-cover" />
             </CurtainReveal>
             <Reveal delay={0.5} className="absolute -bottom-8 -left-6 max-w-[80%] bg-navy px-6 py-5 shadow-lift sm:-left-12">
               <p className="font-serif text-lg italic leading-snug text-white">A shared professional identity and institutional legacy.</p>
@@ -104,17 +105,13 @@ export default async function HomePage() {
             <Reveal className="lg:col-span-4">
               <div className="relative mx-auto aspect-[4/5] max-w-xs overflow-hidden bg-navy shadow-lift">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={h.presidentPhoto || "/art/portrait.svg"} alt={h.presidentName || "President"} className="h-full w-full object-cover" />
+                <img src={img(h.presidentPhoto, 640) || "/art/portrait.svg"} alt={h.presidentName || "President"} className="h-full w-full object-cover" />
               </div>
             </Reveal>
             <Reveal delay={0.1} className="lg:col-span-8">
               <p className="eyebrow mb-6">Message from the President</p>
               <Quote size={44} className="text-gold" strokeWidth={1} />
-              <div className="mt-4 space-y-5 font-serif text-2xl leading-relaxed text-navy sm:text-[28px]">
-                {paragraphs(h.presidentMessage).map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
+              <Markdown source={h.presidentMessage} className="mt-4 font-serif text-2xl leading-relaxed text-navy sm:text-[28px]" />
               <div className="mt-8 flex items-center gap-6">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {h.presidentSignature && <img src={h.presidentSignature} alt="" className="h-14 w-auto" />}
@@ -224,7 +221,7 @@ export default async function HomePage() {
           </div>
           <Parallax amount={40} className="relative aspect-[4/5] max-h-[620px] w-full overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={h.communityImage1 || photos[0]?.url || "/art/chart.svg"} alt={h.communityImage1 || photos[0] ? "Alumni of DMET Kolkata" : ""} className="h-[115%] w-full object-cover" />
+            <img src={img(h.communityImage1 || photos[0]?.url, 1080) || "/art/chart.svg"} alt={h.communityImage1 || photos[0] ? "Alumni of DMET Kolkata" : ""} className="h-[115%] w-full object-cover" />
           </Parallax>
         </div>
       </section>
@@ -236,7 +233,7 @@ export default async function HomePage() {
             {[...photos, ...photos].map((g, i) => (
               <Link key={i} href="/events#gallery" className="block h-48 w-72 shrink-0 overflow-hidden sm:h-56 sm:w-80" tabIndex={i >= photos.length ? -1 : 0}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.url} alt={g.caption || ""} loading="lazy" className="h-full w-full object-cover opacity-80 transition-all duration-700 hover:scale-105 hover:opacity-100" />
+                <img src={img(g.url, 640)} alt={g.caption || ""} loading="lazy" className="h-full w-full object-cover opacity-80 transition-all duration-700 hover:scale-105 hover:opacity-100" />
               </Link>
             ))}
           </div>
@@ -247,7 +244,7 @@ export default async function HomePage() {
       <section className="grid bg-paper lg:grid-cols-2">
         <CurtainReveal className="min-h-[380px] lg:min-h-[560px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={h.cadetImage || "/art/vessel-profile.svg"} alt={h.cadetImage ? "Alumni with present cadets" : ""} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={img(h.cadetImage, 1200) || "/art/vessel-profile.svg"} alt={h.cadetImage ? "Alumni with present cadets" : ""} className="absolute inset-0 h-full w-full object-cover" />
         </CurtainReveal>
         <div className="flex items-center px-5 py-20 sm:px-12 lg:px-20">
           <div className="max-w-lg">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/site/Markdown";
 import type { Metadata } from "next";
 import { ArrowRight, Download } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
@@ -36,12 +37,8 @@ export default async function HistoryPage() {
               {paragraphs(hs.narrative).map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
-              {paragraphs(hs.extended).map((p, i) => (
-                <p key={`e${i}`} className="text-body">
-                  {p}
-                </p>
-              ))}
             </div>
+            <Markdown source={hs.extended} className="mt-5 text-[17px] text-body" />
           </Reveal>
           <Reveal delay={0.15} className="lg:col-span-4 lg:col-start-9">
             <div className="relative overflow-hidden bg-navy p-10 text-white shadow-lift">

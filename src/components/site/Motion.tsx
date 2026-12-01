@@ -12,6 +12,7 @@ export function Reveal({
   x = 0,
   className,
   as = "div",
+  id,
 }: {
   children: React.ReactNode;
   delay?: number;
@@ -19,11 +20,13 @@ export function Reveal({
   x?: number;
   className?: string;
   as?: "div" | "section" | "li" | "article" | "span";
+  id?: string;
 }) {
   const reduce = useReducedMotion();
   const M = motion[as] as typeof motion.div;
   return (
     <M
+      id={id}
       className={className}
       initial={reduce ? false : { opacity: 0, y, x }}
       whileInView={{ opacity: 1, y: 0, x: 0 }}

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 export type MilestoneView = { id: string; year: string; title: string; summary: string; description?: string; image?: string };
 
@@ -54,7 +55,7 @@ export function Timeline({ items, detailed }: { items: MilestoneView[]; detailed
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={m.image || FALLBACKS[i % FALLBACKS.length]}
+                    src={img(m.image, 1080) || FALLBACKS[i % FALLBACKS.length]}
                     alt={m.image ? `${m.title} (${m.year})` : ""}
                     className="h-full w-full object-cover transition-transform duration-[1500ms] hover:scale-105"
                     loading="lazy"

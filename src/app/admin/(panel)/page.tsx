@@ -1,11 +1,28 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, FileText, Images, Inbox, Newspaper, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, CircleAlert, ClipboardList, Download, FileText, Images, Inbox, IndianRupee, Megaphone, Newspaper, Users } from "lucide-react";
+import { emailConfigured } from "@/lib/email";
+import { razorpayConfigured } from "@/lib/razorpay";
+import { blobEnabled } from "@/lib/uploads";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { StatusPill } from "@/components/admin/StatusPill";
 
 export default async function Dashboard() {
+  const [members, paidTotal, upcomingRsvps, subscribers] = await Promise.all([
+    prisma.member.count({ where: { status: "active" } }),
+    prisma.payment.aggregate({ where: { status: "paid" }, _sum: { amount: true } }),
+    prisma.rsvp.count({ where: { event: { date: { gte: new Date() } } } }),
+    prisma.subscriber.count({ where: { active: true } }),
+  ]);
+  const setup = [
+    { ok: !!process.env.DATABASE_URL, label: "Database", hint: "DATABASE_URL" },
+    { ok: (process.env.AUTH_SECRET ?? "").length >= 16, label: "Secure sign-in", hint: "AUTH_SECRET" },
+    { ok: !process.env.VERCEL || blobEnabled(), label: "File storage for photos & videos", hint: "Vercel Blob (BLOB_READ_WRITE_TOKEN)" },
+    { ok: emailConfigured(), label: "Email notifications & newsletter", hint: "RESEND_API_KEY + EMAIL_FROM" },
+    { ok: razorpayConfigured(), label: "Online membership payments", hint: "RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET" },
+    { ok: !!process.env.RAZORPAY_WEBHOOK_SECRET || !razorpayConfigured(), label: "Payment webhook", hint: "RAZORPAY_WEBHOOK_SECRET" },
+  ];
   const [events, news, gallery, committee, pendingApps, totalApps, unread, apps, msgs] = await Promise.all([
     prisma.event.count(),
     prisma.newsPost.count(),
@@ -20,10 +37,14 @@ export default async function Dashboard() {
   const stats = [
     { label: "Pending applications", value: pendingApps, sub: `${totalApps} total`, href: "/admin/applications", I: FileText, hi: pendingApps > 0 },
     { label: "Unread messages", value: unread, href: "/admin/messages", I: Inbox, hi: unread > 0 },
+    { label: "Active members", value: members, href: "/admin/members", I: Users },
+    { label: "Fees collected online", value: `₹${((paidTotal._sum.amount ?? 0) / 100).toLocaleString("en-IN")}`, href: "/admin/payments", I: IndianRupee },
+    { label: "Upcoming event registrations", value: upcomingRsvps, href: "/admin/registrations", I: ClipboardList },
+    { label: "Newsletter subscribers", value: subscribers, href: "/admin/newsletter", I: Megaphone },
     { label: "Events", value: events, href: "/admin/events", I: CalendarDays },
     { label: "News articles", value: news, href: "/admin/news", I: Newspaper },
     { label: "Gallery items", value: gallery, href: "/admin/gallery", I: Images },
-    { label: "Committee members", value: committee, href: "/admin/committee", I: Users },
+    { label: "Committee entries", value: committee, href: "/admin/committee", I: Users },
   ];
   return (
     <>
@@ -95,6 +116,36 @@ export default async function Dashboard() {
         </Card>
       </div>
 
+      {setup.some((x) => !x.ok) && (
+        <Card className="mt-6 border-amber-200">
+          <h2 className="font-serif text-xl text-navy">Setup checklist</h2>
+          <p className="mt-1 text-sm text-slate-500">These features switch on once the hosting environment variables are added (see the README), then redeploy.</p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {setup.map((x) => (
+              <li key={x.label} className="flex items-start gap-2 text-sm">
+                {x.ok ? <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-emerald-600" /> : <CircleAlert size={17} className="mt-0.5 shrink-0 text-amber-600" />}
+                <span>
+                  {x.label}
+                  {!x.ok && <span className="block font-mono text-xs text-slate-500">{x.hint}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Card className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-serif text-xl text-navy">Backup</h2>
+            <p className="mt-1 text-sm text-slate-500">Download everything (members, applications, payments, content, settings) as one file. Keep a copy every month.</p>
+          </div>
+          <a href="/api/admin/export?type=backup" className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm text-navy hover:bg-slate-50">
+            <Download size={16} /> Download backup
+          </a>
+        </div>
+      </Card>
+
       <Card className="mt-6">
         <h2 className="font-serif text-xl text-navy">Quick actions</h2>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -102,7 +153,7 @@ export default async function Dashboard() {
             ["/admin/events/new", "Add event"],
             ["/admin/gallery", "Upload photos"],
             ["/admin/news/new", "Publish news"],
-            ["/admin/committee/new", "Add committee member"],
+            ["/admin/members/new", "Add member"],
             ["/admin/settings/home", "Edit home page / hero video"],
             ["/admin/settings/contact", "Update contact details"],
           ].map(([h, l]) => (

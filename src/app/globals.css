@@ -174,3 +174,25 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+
+/* Rich text written in the admin panel */
+.rich > * + * { margin-top: 1.1em; }
+.rich h2 { font-family: var(--font-serif); font-size: 1.8em; line-height: 1.2; color: var(--color-navy); margin-top: 1.6em; }
+.rich h3 { font-family: var(--font-serif); font-size: 1.4em; line-height: 1.25; color: var(--color-navy); margin-top: 1.4em; }
+.rich h4 { font-weight: 600; color: var(--color-navy); }
+.rich p { line-height: 1.75; }
+.rich a { color: var(--color-gold-ink); text-decoration: underline; text-underline-offset: 3px; }
+.rich a:hover { color: var(--color-navy); }
+.rich strong { color: var(--color-navy); font-weight: 600; }
+.rich ul { list-style: none; padding-left: 0; }
+.rich ul li { position: relative; padding-left: 1.4em; margin-top: 0.45em; }
+.rich ul li::before { content: ""; position: absolute; left: 0.2em; top: 0.7em; width: 6px; height: 6px; background: var(--color-gold); transform: rotate(45deg); }
+.rich ol { list-style: decimal; padding-left: 1.4em; }
+.rich ol li { margin-top: 0.45em; padding-left: 0.2em; }
+.rich ol li::marker { color: var(--color-gold-ink); font-family: var(--font-serif); }
+.rich blockquote { border-left: 2px solid var(--color-gold); padding-left: 1.2em; font-family: var(--font-serif); font-style: italic; font-size: 1.15em; color: var(--color-navy); }
+.rich img { width: 100%; height: auto; margin: 1.6em 0; }
+.rich hr { border: 0; height: 1px; background: var(--color-line); margin: 2em 0; }
+.rich table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.rich th, .rich td { border-bottom: 1px solid var(--color-line); padding: 0.6em 0.4em; text-align: left; }
+.rich-light, .rich-light strong, .rich-light h2, .rich-light h3 { color: #fff; }

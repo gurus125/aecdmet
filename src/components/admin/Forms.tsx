@@ -1,7 +1,7 @@
 "use client";
 
 import { submitWith } from "@/lib/useSubmit";
-import { useActionState } from "react";
+import { Fragment, useActionState } from "react";
 import { Loader2, Save } from "lucide-react";
 import Link from "next/link";
 import type { Field } from "@/lib/fields";
@@ -42,7 +42,10 @@ export function ResourceForm({
       {state.error && <p className="mb-6 rounded-md bg-red-50 px-4 py-3 text-sm text-danger">{state.error}</p>}
       <div className="grid gap-6 md:grid-cols-2">
         {fields.map((f) => (
-          <FieldInput key={f.name} f={f} value={values[f.name]} error={state.fieldErrors?.[f.name]} dynamicOptions={f.optionsFrom ? dynamicOptions[f.optionsFrom] : undefined} />
+          <Fragment key={f.name}>
+            {f.section && <h3 className="-mb-2 border-b border-slate-200 pb-2 pt-4 font-serif text-lg text-navy md:col-span-2">{f.section}</h3>}
+            <FieldInput f={f} value={values[f.name]} error={state.fieldErrors?.[f.name]} dynamicOptions={f.optionsFrom ? dynamicOptions[f.optionsFrom] : undefined} />
+          </Fragment>
         ))}
       </div>
       <Actions pending={pending} cancel={`/admin/${resourceKey}`} />

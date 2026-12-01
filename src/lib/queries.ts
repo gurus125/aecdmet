@@ -15,7 +15,27 @@ async function safe<T>(label: string, fn: () => Promise<T[]>): Promise<T[]> {
 
 export const q = {
   milestones: () => safe("milestones", () => prisma.milestone.findMany({ where: pub, orderBy: { order: "asc" } })),
-  committee: () => safe("committee", () => prisma.committeeMember.findMany({ where: pub, orderBy: [{ order: "asc" }, { createdAt: "asc" }] })),
+  /** Committee entries plus members marked "Show on the Executive Committee page", merged and ordered. */
+  committee: async () => {
+    const [entries, members] = await Promise.all([
+      safe("committee", () => prisma.committeeMember.findMany({ where: pub, orderBy: [{ order: "asc" }, { createdAt: "asc" }] })),
+      safe("committee-members", () => prisma.member.findMany({ where: { onCommittee: true, status: { not: "deceased" } }, orderBy: [{ committeeOrder: "asc" }, { fullName: "asc" }] })),
+    ]);
+    const fromMembers = members.map((m) => ({
+      id: m.id,
+      name: m.fullName,
+      role: m.designation,
+      group: m.committeeGroup,
+      batch: [m.institute, m.batch].filter(Boolean).join(" "),
+      bio: m.bio,
+      photo: m.photo,
+      email: m.showContact ? (m.email ?? "") : "",
+      linkedin: m.linkedin,
+      showOnHome: m.committeeGroup === "office",
+      order: m.committeeOrder,
+    }));
+    return [...entries, ...fromMembers].sort((a, b) => a.order - b.order);
+  },
   events: (take?: number) =>
     safe("events", () => prisma.event.findMany({ where: pub, orderBy: [{ date: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }], take })),
   news: (take?: number) =>

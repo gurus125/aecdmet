@@ -24,6 +24,11 @@ import {
   Wallet,
   X,
   FolderOpen,
+  ClipboardList,
+  IndianRupee,
+  Contact,
+  Megaphone,
+  BellRing,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
@@ -38,6 +43,15 @@ const GROUPS = [
     items: [
       { href: "/admin/applications", label: "Applications", I: FileText, badge: "applications" },
       { href: "/admin/messages", label: "Messages", I: Inbox, badge: "messages" },
+      { href: "/admin/registrations", label: "Event registrations", I: ClipboardList },
+      { href: "/admin/payments", label: "Payments", I: IndianRupee },
+    ],
+  },
+  {
+    title: "Members",
+    items: [
+      { href: "/admin/members", label: "Member register", I: Contact },
+      { href: "/admin/newsletter", label: "Newsletter", I: Megaphone },
     ],
   },
   {
@@ -65,6 +79,7 @@ const GROUPS = [
       { href: "/admin/settings/membership", label: "Membership", I: Settings },
       { href: "/admin/settings/cadet", label: "Cadet support", I: Settings },
       { href: "/admin/settings/contact", label: "Contact & social", I: Settings },
+      { href: "/admin/settings/notifications", label: "Email & notifications", I: BellRing },
       { href: "/admin/account", label: "Admins & password", I: UserCog },
     ],
   },

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, Phone, Trash2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Trash2, UserPlus } from "lucide-react";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { StatusPill } from "@/components/admin/StatusPill";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { inputCls } from "@/components/admin/FieldInput";
-import { deleteApplication, setApplicationStatus } from "@/app/admin/actions";
+import { createMemberFromApplication, deleteApplication, setApplicationStatus } from "@/app/admin/actions";
+import { PayLink } from "@/components/admin/PayLink";
 import { prisma } from "@/lib/db";
 
 export default async function Application({ params }: { params: Promise<{ id: string }> }) {
@@ -71,8 +72,37 @@ export default async function Application({ params }: { params: Promise<{ id: st
               <label className="mb-1.5 block text-sm font-medium">Internal notes</label>
               <textarea name="adminNotes" defaultValue={a.adminNotes} rows={5} className={inputCls} />
             </div>
+            <label className="flex items-start gap-2 text-sm text-slate-700">
+              <input type="checkbox" name="notify" className="mt-0.5 h-4 w-4 accent-navy" />
+              Email the applicant if the status changes to approved/rejected
+            </label>
             <button className="w-full rounded-md bg-navy py-2.5 text-sm font-medium text-white hover:bg-navy-soft">Save</button>
           </form>
+          <div className="mt-6 border-t border-slate-100 pt-6">
+            <h3 className="mb-2 font-medium text-slate-900">Member register</h3>
+            {a.memberId ? (
+              <Link href={`/admin/members/${a.memberId}`} className="text-sm text-navy hover:underline">
+                Open member record →
+              </Link>
+            ) : (
+              <ConfirmButton
+                action={createMemberFromApplication.bind(null, a.id)}
+                className="w-full justify-center rounded-md border border-navy py-2 text-sm text-navy hover:bg-navy hover:text-white"
+              >
+                <UserPlus size={15} /> Approve &amp; create member record
+              </ConfirmButton>
+            )}
+          </div>
+          {a.amount > 0 && (
+            <div className="mt-6 border-t border-slate-100 pt-6">
+              <h3 className="mb-2 font-medium text-slate-900">Membership fee</h3>
+              <p className="text-sm">
+                ₹{a.amount.toLocaleString("en-IN")} ·{" "}
+                {a.paid ? <span className="font-medium text-emerald-700">Paid online</span> : <span className="text-amber-700">Not paid</span>}
+              </p>
+              {!a.paid && <PayLink applicationId={a.id} />}
+            </div>
+          )}
           <ConfirmButton
             confirm="Delete this application permanently?"
             action={deleteApplication.bind(null, a.id)}

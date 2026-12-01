@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/site/Markdown";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Calendar, MapPin, Tag } from "lucide-react";
@@ -8,9 +9,11 @@ import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/M
 import { Gallery } from "@/components/site/Gallery";
 import { EventCard } from "@/components/site/Cards";
 import { VideoPlayer } from "@/components/site/VideoPlayer";
+import { RsvpForm } from "@/components/site/Forms";
 import { eventCategoryLabel } from "@/lib/categories";
 import { prisma } from "@/lib/db";
-import { formatDate, paragraphs } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -29,6 +32,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function EventPage({ params }: P) {
   const e = await load((await params).slug);
   if (!e) notFound();
+  const rsvp = e.rsvpEnabled
+    ? await prisma.rsvp.aggregate({ where: { eventId: e.id }, _count: true, _sum: { guests: true } }).catch(() => null)
+    : null;
+  const taken = rsvp ? rsvp._count + (rsvp._sum.guests ?? 0) : 0;
+  const closed = !!e.rsvpDeadline && e.rsvpDeadline.getTime() + 86400 * 1000 < Date.now();
+  const full = e.capacity > 0 && taken >= e.capacity;
   const more = await prisma.event.findMany({ where: { published: true, NOT: { id: e.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 }).catch(() => []);
 
   return (
@@ -59,13 +68,11 @@ export default async function EventPage({ params }: P) {
             {e.cover && (
               <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={e.cover} alt={e.title} className="h-full w-full object-cover" />
+                <img src={img(e.cover, 1200)} alt={e.title} className="h-full w-full object-cover" />
               </CurtainReveal>
             )}
-            <Reveal className="prose-aec text-[17px] text-ink">
-              {paragraphs(e.body || e.summary).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+            <Reveal className="text-[17px] text-ink">
+              <Markdown source={e.body || e.summary} dropCap />
               {!e.body && !e.summary && <p>A report on this event will be published soon.</p>}
             </Reveal>
             {e.video && (
@@ -75,7 +82,7 @@ export default async function EventPage({ params }: P) {
             )}
           </div>
           <aside className="lg:col-span-4">
-            <Reveal delay={0.1} className="sticky top-28 border border-line bg-paper p-8">
+            <Reveal delay={0.1} className={`${e.rsvpEnabled ? "" : "sticky top-28"} border border-line bg-paper p-8`}>
               <p className="eyebrow mb-6">Event details</p>
               <dl className="space-y-5 text-[15px]">
                 <div className="flex gap-4">
@@ -108,6 +115,22 @@ export default async function EventPage({ params }: P) {
                 <ArrowLeft size={14} /> All events
               </Link>
             </Reveal>
+            {e.rsvpEnabled && (
+              <Reveal delay={0.15} id="register" className="mt-6 scroll-mt-28 border border-gold/50 bg-white p-8">
+                <p className="eyebrow mb-2">Registration</p>
+                <h2 className="text-2xl">Register to attend</h2>
+                {e.rsvpDeadline && <p className="mt-1 text-sm text-muted">Closes {formatDate(e.rsvpDeadline)}</p>}
+                <div className="mt-6">
+                  {closed ? (
+                    <p className="text-sm">Registration for this event has closed.</p>
+                  ) : full ? (
+                    <p className="text-sm">This event is fully booked.</p>
+                  ) : (
+                    <RsvpForm eventId={e.id} placesLeft={e.capacity > 0 ? e.capacity - taken : null} />
+                  )}
+                </div>
+              </Reveal>
+            )}
           </aside>
         </div>
       </section>

@@ -26,4 +26,10 @@ export type Field = {
   /** For slug fields: the field to generate from */
   from?: string;
   wide?: boolean;
+  /** Store null instead of "" when empty (for optional unique fields such as email) */
+  nullable?: boolean;
+  /** Suggested values shown as a dropdown while typing (free text still allowed) */
+  suggestions?: string[];
+  /** Section heading shown above this field in the admin form */
+  section?: string;
 };

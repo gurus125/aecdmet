@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import type { Settings } from "@/lib/settings";
 import { Wordmark } from "./Header";
 import { SocialLinks } from "./Social";
+import { NewsletterForm } from "./Forms";
 
 const LINKS = [
   ["/", "Home"],
@@ -14,6 +15,7 @@ const LINKS = [
   ["/cadet-support", "Cadet Support"],
   ["/news", "News"],
   ["/contact", "Contact"],
+  ["/members", "Member Login"],
 ];
 
 export function Footer({ s }: { s: Settings }) {
@@ -71,6 +73,9 @@ export function Footer({ s }: { s: Settings }) {
               </Link>
             </li>
           </ul>
+          <p className="mb-3 mt-8 font-serif text-xs tracking-[0.2em] text-gold uppercase">Stay informed</p>
+          <p className="mb-3 text-sm">News, events and DMET Day announcements by email.</p>
+          <NewsletterForm />
         </div>
       </div>
       <div className="border-t border-white/10">

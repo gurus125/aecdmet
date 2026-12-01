@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const inter = localFont({
@@ -19,7 +21,8 @@ const playfair = localFont({
 
 /** Tolerates values like "aecdmet.vercel.app", stray quotes/spaces, or nothing at all. */
 function siteUrl() {
-  const raw = (process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || "localhost:3000")
+  const key = "NEXT_PUBLIC_SITE_URL";
+  const raw = (process.env[key] || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || "localhost:3000")
     .trim()
     .replace(/^["']|["']$/g, "");
   try {
@@ -38,7 +41,8 @@ export const metadata: Metadata = {
   description:
     "Connecting generations of DMET ex-cadets through a shared legacy of maritime engineering, professional excellence and lifelong association.",
   icons: { icon: "/favicon.svg" },
-  openGraph: { type: "website", siteName: "AEC-DMET", images: ["/art/sea.svg"] },
+  openGraph: { type: "website", siteName: "AEC-DMET", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#102A43" };
@@ -46,7 +50,11 @@ export const viewport: Viewport = { themeColor: "#102A43" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${inter.variable} ${playfair.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }

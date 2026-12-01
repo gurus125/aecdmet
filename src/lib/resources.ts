@@ -13,7 +13,8 @@ export type Resource = {
     | "archiveItem"
     | "membershipCategory"
     | "faq"
-    | "cadetProgram";
+    | "cadetProgram"
+    | "member";
   label: string;
   singular: string;
   description: string;
@@ -23,6 +24,10 @@ export type Resource = {
   /** Field shown as thumbnail in the list */
   thumb?: string;
   orderBy: Record<string, "asc" | "desc">[];
+  /** Fields searched by the list's search box */
+  searchFields?: string[];
+  /** Dropdown filters on the list page */
+  filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
   /** Public path for a "view on site" link */
   publicPath?: (row: Record<string, unknown>) => string;
 };
@@ -32,7 +37,112 @@ const opts = (list: readonly { slug: string; label: string }[]) => list.map((c) 
 const ORDER: Field = { name: "order", label: "Display order (lower first)", type: "number", default: "0" };
 const PUBLISHED: Field = { name: "published", label: "Published (visible on the site)", type: "checkbox", default: "true" };
 
+export const DESIGNATIONS = [
+  "President",
+  "Vice President",
+  "Secretary",
+  "Joint Secretary",
+  "Treasurer",
+  "Executive Committee Member",
+  "Patron",
+  "Advisor",
+  "Life Member",
+  "Ordinary Member",
+  "Associate Member",
+  "Honorary Member",
+];
+
+export const MEMBER_STATUSES = [
+  { value: "active", label: "Active" },
+  { value: "lapsed", label: "Lapsed" },
+  { value: "inactive", label: "Inactive" },
+  { value: "deceased", label: "Deceased" },
+];
+
 export const RESOURCES: Resource[] = [
+  {
+    key: "members",
+    model: "member",
+    label: "Members",
+    singular: "Member",
+    description: "The association's register of members — designation at AEC-DMET, membership details and contact information.",
+    fields: [
+      { name: "fullName", label: "Full name", type: "text", required: true, section: "Membership" },
+      {
+        name: "designation",
+        label: "Designation at AEC-DMET",
+        type: "text",
+        default: "Ordinary Member",
+        suggestions: DESIGNATIONS,
+        help: "Pick from the list or type your own.",
+      },
+      { name: "membershipNo", label: "Membership number", type: "text" },
+      { name: "category", label: "Membership category", type: "text" },
+      { name: "status", label: "Status", type: "select", options: MEMBER_STATUSES, default: "active" },
+      { name: "feePaid", label: "Membership fee paid", type: "checkbox" },
+      { name: "joinedOn", label: "Member since", type: "date" },
+      { name: "validUntil", label: "Valid until (blank for life membership)", type: "date" },
+      { name: "email", label: "Email", type: "text", nullable: true, section: "Contact details" },
+      { name: "phone", label: "Phone", type: "text" },
+      { name: "city", label: "City", type: "text" },
+      { name: "country", label: "Country", type: "text", default: "India" },
+      { name: "address", label: "Postal address", type: "textarea", wide: true },
+      {
+        name: "institute",
+        label: "Institute",
+        type: "select",
+        options: [
+          { value: "DMET", label: "DMET" },
+          { value: "MERI", label: "MERI" },
+          { value: "IMU Kolkata", label: "IMU Kolkata" },
+        ],
+        default: "DMET",
+        section: "DMET & career",
+      },
+      { name: "batch", label: "Batch", type: "text" },
+      { name: "yearOfPassing", label: "Year of passing", type: "text" },
+      { name: "profession", label: "Current profession / rank", type: "text" },
+      { name: "organisation", label: "Current organisation", type: "text" },
+      { name: "linkedin", label: "LinkedIn URL", type: "url" },
+      { name: "photo", label: "Photograph", type: "image", wide: true },
+      { name: "bio", label: "Short biography", type: "textarea", wide: true },
+      {
+        name: "onCommittee",
+        label: "Show on the Executive Committee page",
+        type: "checkbox",
+        section: "Executive Committee page",
+        help: "Uses this member's designation, photo and biography.",
+      },
+      {
+        name: "committeeGroup",
+        label: "Committee section",
+        type: "select",
+        options: [
+          { value: "office", label: "Office-bearer" },
+          { value: "member", label: "Executive Committee Member" },
+        ],
+        default: "office",
+      },
+      { name: "committeeOrder", label: "Order on committee page (lower first)", type: "number", default: "0" },
+      { name: "showInDirectory", label: "Listed in the members-only directory", type: "checkbox", default: "true", section: "Member portal" },
+      { name: "showContact", label: "Show email & phone to other members in the directory", type: "checkbox" },
+      { name: "notes", label: "Internal notes (only visible to admins)", type: "textarea", wide: true, section: "Admin" },
+    ],
+    columns: [
+      { name: "fullName", label: "Name" },
+      { name: "designation", label: "Designation" },
+      { name: "batch", label: "Batch" },
+      { name: "membershipNo", label: "No." },
+      { name: "status", label: "Status" },
+    ],
+    thumb: "photo",
+    orderBy: [{ fullName: "asc" }],
+    searchFields: ["fullName", "email", "membershipNo", "batch", "designation", "organisation", "city"],
+    filters: [
+      { name: "status", label: "Status", options: MEMBER_STATUSES },
+      { name: "designation", label: "Designation", options: DESIGNATIONS.map((d) => ({ value: d, label: d })) },
+    ],
+  },
   {
     key: "events",
     model: "event",
@@ -47,10 +157,13 @@ export const RESOURCES: Resource[] = [
       { name: "venue", label: "Venue", type: "text" },
       { name: "cover", label: "Cover photograph (landscape 3:2)", type: "image", wide: true },
       { name: "summary", label: "Short description", type: "textarea", wide: true },
-      { name: "body", label: "Event report (blank line between paragraphs)", type: "richtext", wide: true },
+      { name: "body", label: "Event report", type: "richtext", wide: true },
       { name: "video", label: "Event video (YouTube/Vimeo link or upload)", type: "video", wide: true },
       { name: "featured", label: "Feature on home page", type: "checkbox" },
       PUBLISHED,
+      { name: "rsvpEnabled", label: "Accept online registrations (RSVP)", type: "checkbox", section: "Registration" },
+      { name: "rsvpDeadline", label: "Registration closes on (optional)", type: "date" },
+      { name: "capacity", label: "Maximum attendees incl. guests (0 = no limit)", type: "number", default: "0" },
     ],
     columns: [
       { name: "title", label: "Title" },
@@ -60,6 +173,8 @@ export const RESOURCES: Resource[] = [
     ],
     thumb: "cover",
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    searchFields: ["title", "venue"],
+    filters: [{ name: "category", label: "Category", options: opts(EVENT_CATEGORIES) }],
     publicPath: (r) => `/events/${r.slug}`,
   },
   {
@@ -114,7 +229,7 @@ export const RESOURCES: Resource[] = [
       { name: "date", label: "Publication date", type: "date" },
       { name: "image", label: "Image (landscape 3:2)", type: "image", wide: true },
       { name: "excerpt", label: "Short description", type: "textarea", wide: true },
-      { name: "body", label: "Article text (blank line between paragraphs)", type: "richtext", wide: true },
+      { name: "body", label: "Article text", type: "richtext", wide: true },
       { name: "featured", label: "Featured", type: "checkbox" },
       PUBLISHED,
     ],
@@ -126,6 +241,8 @@ export const RESOURCES: Resource[] = [
     ],
     thumb: "image",
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    searchFields: ["title"],
+    filters: [{ name: "category", label: "Category", options: opts(NEWS_CATEGORIES) }],
     publicPath: (r) => `/news/${r.slug}`,
   },
   {
@@ -220,7 +337,14 @@ export const RESOURCES: Resource[] = [
     description: "Categories and approved fees. These also populate the application form.",
     fields: [
       { name: "name", label: "Category name", type: "text", required: true },
-      { name: "fee", label: "Fee (e.g. ₹5,000 one-time)", type: "text" },
+      { name: "fee", label: "Fee as shown on the site (e.g. ₹5,000 one-time)", type: "text" },
+      {
+        name: "amount",
+        label: "Online payment amount in ₹ (0 = no online payment)",
+        type: "number",
+        default: "0",
+        help: "Applicants choosing this category are offered Razorpay payment (UPI, cards, netbanking) when Razorpay is configured.",
+      },
       { name: "description", label: "Description", type: "textarea", wide: true },
       ORDER,
       PUBLISHED,

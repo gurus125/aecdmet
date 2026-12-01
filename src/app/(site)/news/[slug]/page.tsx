@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/site/Markdown";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
@@ -9,7 +10,8 @@ import { NewsCard } from "@/components/site/Cards";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { newsCategoryLabel } from "@/lib/categories";
 import { prisma } from "@/lib/db";
-import { formatDate, paragraphs } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -39,7 +41,7 @@ export default async function NewsArticle({ params }: P) {
           {n.image && (
             <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={n.image} alt={n.title} className="h-full w-full object-cover" />
+              <img src={img(n.image, 1200)} alt={n.title} className="h-full w-full object-cover" />
             </CurtainReveal>
           )}
           {n.excerpt && (
@@ -47,10 +49,8 @@ export default async function NewsArticle({ params }: P) {
               <p className="mb-8 font-serif text-2xl leading-relaxed text-navy">{n.excerpt}</p>
             </Reveal>
           )}
-          <Reveal className="text-[17px] leading-relaxed text-ink [&>p]:mb-5">
-            {paragraphs(n.body).map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+          <Reveal className="text-[17px] leading-relaxed text-ink">
+            <Markdown source={n.body} />
           </Reveal>
           <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
             <Link href="/news" className="link-arrow">

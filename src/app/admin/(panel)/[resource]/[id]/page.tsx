@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { ResourceForm } from "@/components/admin/Forms";
+import { MemberAccess } from "@/components/admin/MemberAccess";
 import { prisma } from "@/lib/db";
 import { getResource } from "@/lib/resources";
 
@@ -29,9 +30,36 @@ export default async function ResourceEdit({ params }: { params: Promise<{ resou
         <ArrowLeft size={14} /> {r.label}
       </Link>
       <PageHeader title={isNew ? `Add ${r.singular.toLowerCase()}` : `Edit ${r.singular.toLowerCase()}`} description={r.description} />
-      <Card>
-        <ResourceForm resourceKey={r.key} id={id} fields={r.fields} values={values} dynamicOptions={dynamicOptions} />
-      </Card>
+      {resource === "members" && !isNew ? (
+        <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+          <Card>
+            <ResourceForm resourceKey={r.key} id={id} fields={r.fields} values={values} dynamicOptions={dynamicOptions} />
+          </Card>
+          <div className="space-y-6">
+            <Card>
+              <h2 className="mb-4 font-serif text-lg text-navy">Member portal access</h2>
+              <MemberAccess
+                id={id}
+                hasEmail={!!row.email}
+                active={!!row.passwordHash}
+                lastLogin={row.lastLoginAt ? new Date(row.lastLoginAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : null}
+              />
+            </Card>
+            {row.applicationId && (
+              <Card>
+                <h2 className="mb-2 font-serif text-lg text-navy">Application</h2>
+                <Link href={`/admin/applications/${row.applicationId}`} className="text-sm text-navy hover:underline">
+                  View original membership application →
+                </Link>
+              </Card>
+            )}
+          </div>
+        </div>
+      ) : (
+        <Card>
+          <ResourceForm resourceKey={r.key} id={id} fields={r.fields} values={values} dynamicOptions={dynamicOptions} />
+        </Card>
+      )}
     </>
   );
 }

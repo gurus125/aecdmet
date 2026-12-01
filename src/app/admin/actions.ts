@@ -11,26 +11,29 @@ import { SETTINGS_GROUPS } from "@/lib/settings";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from "@/lib/session";
 import { isAllowedUrl, removeStoredFile } from "@/lib/uploads";
 import { slugify } from "@/lib/utils";
+import { clearRateLimit, rateLimited } from "@/lib/ratelimit";
+import { getSettings } from "@/lib/settings";
+import { button, emailConfigured, escapeHtml, layout, mdToEmailHtml, sendBatch, sendEmail } from "@/lib/email";
+import { issueMemberToken } from "@/lib/memberAuth";
+import { siteOrigin } from "@/lib/site";
+import { parseCsv } from "@/lib/csv";
+import { randomBytes } from "node:crypto";
 import type { Field } from "@/lib/fields";
 
 /* ---------------- Auth ---------------- */
 
-const attempts = new Map<string, { n: number; t: number }>();
 let dummyHash: string | null = null;
 
 export async function login(_: { error: string }, fd: FormData) {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
-  const a = attempts.get(email);
-  if (a && a.n >= 5 && Date.now() - a.t < 15 * 60 * 1000) return { error: "Too many attempts. Try again in 15 minutes." };
+  if ((await rateLimited("admin-login-ip", 20, 15 * 60 * 1000)) || (await rateLimited("admin-login", 6, 15 * 60 * 1000, email)))
+    return { error: "Too many attempts. Try again in 15 minutes." };
 
   const user = await prisma.adminUser.findUnique({ where: { email } });
   const ok = user ? await bcrypt.compare(password, user.passwordHash) : await bcrypt.compare(password, (dummyHash ??= await bcrypt.hash("timing-equaliser", 10)));
-  if (!user || !ok) {
-    attempts.set(email, { n: (a?.n ?? 0) + 1, t: Date.now() });
-    return { error: "Incorrect email or password." };
-  }
-  attempts.delete(email);
+  if (!user || !ok) return { error: "Incorrect email or password." };
+  await clearRateLimit("admin-login", email);
   if (process.env.NODE_ENV === "production" && (process.env.AUTH_SECRET ?? "").length < 16) {
     return { error: "Server not configured: set the AUTH_SECRET environment variable (16+ characters) and redeploy." };
   }
@@ -55,6 +58,8 @@ export async function logout() {
 
 function parseField(f: Field, fd: FormData): unknown {
   const raw = fd.get(f.name);
+  if (f.nullable && !String(raw ?? "").trim()) return null;
+  if (f.name === "email" && raw) return String(raw).trim().toLowerCase();
   switch (f.type) {
     case "checkbox":
       return raw === "on";
@@ -107,7 +112,12 @@ export async function saveResource(key: string, id: string, _: SaveState, fd: Fo
     if (id === "new") await delegate(r.model).create({ data });
     else await delegate(r.model).update({ where: { id }, data });
   } catch (e) {
-    return { error: `Could not save: ${(e as Error).message.split("\n").pop()}` };
+    const err = e as { code?: string; meta?: { target?: string[] }; message: string };
+    if (err.code === "P2002") {
+      const field = String(err.meta?.target ?? "").includes("email") ? "email" : "slug";
+      return { error: "That value is already used by another record.", fieldErrors: { [field]: "Already used by another record" } };
+    }
+    return { error: `Could not save: ${err.message.split("\n").pop()}` };
   }
   revalidatePath("/", "layout");
   redirect(`/admin/${key}?saved=1`);
@@ -186,7 +196,16 @@ export async function setApplicationStatus(id: string, fd: FormData) {
   await requireAdmin();
   const status = String(fd.get("status"));
   if (!["pending", "approved", "rejected"].includes(status)) return;
-  await prisma.membershipApplication.update({ where: { id }, data: { status, adminNotes: String(fd.get("adminNotes") ?? "") } });
+  const before = await prisma.membershipApplication.findUnique({ where: { id } });
+  const a = await prisma.membershipApplication.update({ where: { id }, data: { status, adminNotes: String(fd.get("adminNotes") ?? "") } });
+  if (fd.get("notify") === "on" && before?.status !== status && status !== "pending") {
+    const s = await getSettings();
+    const text =
+      status === "approved"
+        ? `<p>Dear ${escapeHtml(a.fullName)},</p><p>We are pleased to inform you that your application for membership of the ${escapeHtml(s.general.siteName)} has been <strong>approved</strong>. Welcome aboard!</p>`
+        : `<p>Dear ${escapeHtml(a.fullName)},</p><p>Thank you for applying for membership of the ${escapeHtml(s.general.siteName)}. After review, the association is unable to approve your application at this time. Please contact us if you have any questions.</p>`;
+    await sendEmail({ to: a.email, subject: `Your AEC-DMET membership application`, html: layout(status === "approved" ? "Application approved" : "Your application", text) });
+  }
   revalidatePath("/admin/applications");
   redirect(`/admin/applications/${id}?saved=1`);
 }
@@ -254,4 +273,225 @@ export async function removeAdmin(id: string) {
   if ((await prisma.adminUser.count()) <= 1) return;
   await prisma.adminUser.delete({ where: { id } });
   revalidatePath("/admin/account");
+}
+
+/* ---------------- Members ---------------- */
+
+/** Creates a member record from an approved application and links the two. */
+export async function createMemberFromApplication(applicationId: string) {
+  await requireAdmin();
+  const a = await prisma.membershipApplication.findUnique({ where: { id: applicationId } });
+  if (!a) return;
+  if (a.memberId) redirect(`/admin/members/${a.memberId}`);
+  const email = a.email.toLowerCase();
+  const existing = await prisma.member.findUnique({ where: { email } });
+  const data = {
+    fullName: a.fullName,
+    phone: a.phone,
+    institute: a.institute,
+    batch: a.batch,
+    yearOfPassing: a.yearOfPassing,
+    profession: a.profession,
+    organisation: a.organisation,
+    country: a.country,
+    category: a.category,
+    feePaid: a.paid,
+    applicationId: a.id,
+  };
+  const m = existing
+    ? await prisma.member.update({ where: { id: existing.id }, data })
+    : await prisma.member.create({ data: { ...data, email, designation: "Ordinary Member", status: "active", joinedOn: new Date() } });
+  await prisma.membershipApplication.update({ where: { id: a.id }, data: { memberId: m.id, status: "approved" } });
+  revalidatePath("/admin/members");
+  redirect(`/admin/members/${m.id}?saved=1`);
+}
+
+export type InviteState = { error?: string; link?: string; emailed?: boolean };
+
+/** Generates a one-time link for the member to set their password; emails it when email is configured. */
+export async function inviteMember(memberId: string): Promise<InviteState> {
+  await requireAdmin();
+  const m = await prisma.member.findUnique({ where: { id: memberId } });
+  if (!m) return { error: "Member not found" };
+  if (!m.email) return { error: "Add an email address to this member first." };
+  const token = await issueMemberToken(m.id, 14);
+  const link = `${await siteOrigin()}/members/activate/${token}`;
+  const s = await getSettings();
+  const emailed = await sendEmail({
+    to: m.email,
+    subject: m.passwordHash ? "Reset your AEC-DMET member password" : "Your AEC-DMET member account",
+    html: layout(
+      m.passwordHash ? "Reset your password" : "Welcome to the member portal",
+      `<p>Dear ${escapeHtml(m.fullName)},</p><p>${
+        m.passwordHash
+          ? "Use the button below to choose a new password for the member portal."
+          : `You have been invited to the members-only area of the ${escapeHtml(s.general.siteName)} website, where you can view the alumni directory and keep your details up to date.`
+      }</p>${button(link, m.passwordHash ? "Choose a new password" : "Set up your account")}<p style="font-size:13px;color:#6b7c8c">This link is valid for 14 days and can be used once.</p>`,
+    ),
+  });
+  return { link, emailed };
+}
+
+export async function revokeMemberAccess(memberId: string) {
+  await requireAdmin();
+  await prisma.member.update({ where: { id: memberId }, data: { passwordHash: null, tokenHash: null, tokenExpires: null } });
+  revalidatePath(`/admin/members/${memberId}`);
+}
+
+const HEADER_MAP: Record<string, string> = {
+  name: "fullName", fullname: "fullName", membername: "fullName",
+  designation: "designation", post: "designation", role: "designation", position: "designation",
+  membershipno: "membershipNo", membershipnumber: "membershipNo", memberno: "membershipNo", no: "membershipNo",
+  category: "category", membershipcategory: "category", type: "category",
+  status: "status",
+  email: "email", emailaddress: "email", mail: "email",
+  phone: "phone", mobile: "phone", phonenumber: "phone", contact: "phone",
+  institute: "institute", batch: "batch", yearofpassing: "yearOfPassing", passingyear: "yearOfPassing", year: "yearOfPassing",
+  profession: "profession", rank: "profession", occupation: "profession",
+  organisation: "organisation", organization: "organisation", company: "organisation", employer: "organisation",
+  city: "city", country: "country", address: "address", linkedin: "linkedin", bio: "bio",
+  joinedon: "joinedOn", membersince: "joinedOn", joined: "joinedOn", validuntil: "validUntil", expiry: "validUntil",
+  feepaid: "feePaid", paid: "feePaid", notes: "notes",
+};
+
+function parseDate(v: string) {
+  const t = v.trim();
+  if (!t) return null;
+  const dmy = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); // Indian format DD/MM/YYYY
+  const d = dmy ? new Date(Date.UTC(+dmy[3], +dmy[2] - 1, +dmy[1])) : new Date(t);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export type ImportState = { error?: string; created?: number; updated?: number; skipped?: string[] };
+
+/** Imports members from CSV. Matches existing members by email, then membership number. */
+export async function importMembers(_: ImportState, fd: FormData): Promise<ImportState> {
+  await requireAdmin();
+  const file = fd.get("file");
+  if (!(file instanceof File) || !file.size) return { error: "Choose a CSV file." };
+  if (file.size > 5 * 1024 * 1024) return { error: "CSV is larger than 5 MB." };
+  const rows = parseCsv(await file.text());
+  if (rows.length < 2) return { error: "The CSV has no data rows." };
+  const header = rows[0].map((h) => HEADER_MAP[h.toLowerCase().replace(/[^a-z]/g, "")] ?? null);
+  if (!header.includes("fullName")) return { error: 'The CSV needs a "Name" or "Full name" column.' };
+  let created = 0, updated = 0;
+  const skipped: string[] = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.every((c) => !c.trim())) continue;
+    const data: Record<string, unknown> = {};
+    header.forEach((h, j) => {
+      if (!h) return;
+      const v = (r[j] ?? "").trim();
+      if (h === "joinedOn" || h === "validUntil") data[h] = parseDate(v);
+      else if (h === "feePaid") data[h] = /^(y|yes|true|1|paid)$/i.test(v);
+      else if (h === "email") data[h] = v ? v.toLowerCase() : null;
+      else if (h === "status") data[h] = ["active", "lapsed", "inactive", "deceased"].includes(v.toLowerCase()) ? v.toLowerCase() : "active";
+      else data[h] = v;
+    });
+    if (!data.fullName) {
+      skipped.push(`Row ${i + 1}: no name`);
+      continue;
+    }
+    if (data.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email))) {
+      skipped.push(`Row ${i + 1}: invalid email "${data.email}"`);
+      data.email = null;
+    }
+    try {
+      let existing: { id: string } | null = null;
+      if (data.email) existing = await prisma.member.findUnique({ where: { email: String(data.email) }, select: { id: true } });
+      if (!existing && data.membershipNo) existing = await prisma.member.findFirst({ where: { membershipNo: String(data.membershipNo) }, select: { id: true } });
+      if (existing) {
+        await prisma.member.update({ where: { id: existing.id }, data });
+        updated++;
+      } else {
+        await prisma.member.create({ data: data as { fullName: string } });
+        created++;
+      }
+    } catch (e) {
+      skipped.push(`Row ${i + 1}: ${(e as Error).message.split("\n").pop()}`);
+    }
+  }
+  revalidatePath("/admin/members");
+  revalidatePath("/", "layout");
+  return { created, updated, skipped: skipped.slice(0, 50) };
+}
+
+/* ---------------- Event registrations ---------------- */
+
+export async function deleteRsvp(id: string) {
+  await requireAdmin();
+  await prisma.rsvp.delete({ where: { id } });
+  revalidatePath("/admin/registrations");
+}
+
+/* ---------------- Payments ---------------- */
+
+/** Makes (or returns) the payment link for an application, so admins can send it manually. */
+export async function ensurePayLink(applicationId: string) {
+  await requireAdmin();
+  const a = await prisma.membershipApplication.findUnique({ where: { id: applicationId } });
+  if (!a) return { error: "Not found" };
+  const token = a.payToken ?? randomBytes(24).toString("base64url");
+  if (!a.payToken) await prisma.membershipApplication.update({ where: { id: a.id }, data: { payToken: token } });
+  return { link: `${await siteOrigin()}/pay/${token}` };
+}
+
+/* ---------------- Newsletter ---------------- */
+
+export type CampaignState = { error?: string; sent?: number; total?: number; preview?: boolean };
+
+export async function sendCampaign(_: CampaignState, fd: FormData): Promise<CampaignState> {
+  await requireAdmin();
+  const subject = String(fd.get("subject") ?? "").trim();
+  const body = String(fd.get("body") ?? "").trim();
+  const audience = String(fd.get("audience") ?? "subscribers");
+  const testTo = String(fd.get("testTo") ?? "").trim();
+  if (!subject || !body) return { error: "Subject and message are required." };
+  if (!emailConfigured()) return { error: "Email sending is not set up yet (RESEND_API_KEY and EMAIL_FROM). See the README." };
+
+  const s = await getSettings();
+  const origin = await siteOrigin();
+  const html = (token: string | null) =>
+    layout(
+      subject,
+      mdToEmailHtml(body),
+      `${escapeHtml(s.notifications.newsletterFooter)}${token ? `<br><a href="${origin}/unsubscribe/${token}" style="color:#6b7c8c">Unsubscribe</a>` : ""}`,
+    );
+
+  if (fd.get("mode") === "test") {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(testTo)) return { error: "Enter an email address for the test." };
+    const ok = await sendEmail({ to: testTo, subject: `[TEST] ${subject}`, html: html(null) });
+    return ok ? { sent: 1, total: 1, preview: true } : { error: "The test email could not be sent — check the server logs." };
+  }
+
+  if (audience === "members" || audience === "both") {
+    // Every member with an email gets a subscriber row (so they have an unsubscribe link). Opt-outs are respected.
+    const members = await prisma.member.findMany({ where: { status: { in: ["active", "lapsed"] }, email: { not: null } }, select: { email: true, fullName: true } });
+    for (const m of members) {
+      await prisma.subscriber.upsert({
+        where: { email: m.email! },
+        create: { email: m.email!, name: m.fullName, token: randomBytes(18).toString("base64url") },
+        update: {},
+      });
+    }
+  }
+  let list: { email: string; token: string }[];
+  if (audience === "members") {
+    const emails = (await prisma.member.findMany({ where: { status: { in: ["active", "lapsed"] }, email: { not: null } }, select: { email: true } })).map((m) => m.email!);
+    list = await prisma.subscriber.findMany({ where: { active: true, email: { in: emails } }, select: { email: true, token: true } });
+  } else {
+    list = await prisma.subscriber.findMany({ where: { active: true }, select: { email: true, token: true } });
+  }
+  if (!list.length) return { error: "There is nobody to send to in this audience yet." };
+  const sent = await sendBatch(list.map((x) => ({ to: x.email, subject, html: html(x.token) })));
+  await prisma.campaign.create({ data: { subject, body, audience, recipients: sent } });
+  revalidatePath("/admin/newsletter");
+  return { sent, total: list.length };
+}
+
+export async function removeSubscriber(id: string) {
+  await requireAdmin();
+  await prisma.subscriber.delete({ where: { id } });
+  revalidatePath("/admin/newsletter");
 }

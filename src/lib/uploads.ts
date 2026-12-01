@@ -7,8 +7,8 @@ import { prisma } from "./db";
 export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "./uploads");
 
 /** Vercel Blob is used whenever its token is present (required on Vercel, whose disk is read-only). */
-export const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
-export const storageMissing = () => !!process.env.VERCEL && !useBlob();
+export const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+export const storageMissing = () => !!process.env.VERCEL && !blobEnabled();
 export const STORAGE_MISSING_MSG =
   "File storage is not set up. In Vercel open Storage → Create → Blob and connect it to this project, then redeploy.";
 
@@ -55,7 +55,7 @@ export async function saveUpload(file: File) {
   const now = new Date();
   const sub = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}`;
   let url: string;
-  if (useBlob()) {
+  if (blobEnabled()) {
     const { put } = await import("@vercel/blob");
     const b = await put(`uploads/${sub}/${base}${ext}`, file, { access: "public", addRandomSuffix: true, contentType: MIME[ext] });
     url = b.url;
@@ -74,7 +74,7 @@ export async function removeStoredFile(url: string) {
   if (url.startsWith("/uploads/")) {
     const file = path.resolve(UPLOAD_DIR, url.replace(/^\/uploads\//, ""));
     if (file.startsWith(UPLOAD_DIR + path.sep)) await unlink(file).catch(() => {});
-  } else if (useBlob() && isAllowedUrl(url)) {
+  } else if (blobEnabled() && isAllowedUrl(url)) {
     const { del } = await import("@vercel/blob");
     await del(url).catch(() => {});
   }

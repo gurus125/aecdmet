@@ -33,8 +33,40 @@ function xhrUpload(file: File, onProgress?: (p: number) => void): Promise<string
   });
 }
 
+const MAX_EDGE = 2560;
+
+/**
+ * Shrinks large photos in the browser before upload (phone photos are often 5–12 MB).
+ * JPEG/PNG/WebP over 1.2 MB or larger than 2560px are resized and re-encoded as WebP (keeps transparency).
+ * Anything that fails to decode is uploaded unchanged.
+ */
+export async function compressImage(file: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size < 1.2 * 1024 * 1024) {
+      bmp.close();
+      return file;
+    }
+    const w = Math.round(bmp.width * scale);
+    const h = Math.round(bmp.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
+    bmp.close();
+    const blob: Blob | null = await new Promise((r) => canvas.toBlob(r, "image/webp", 0.84));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+  } catch {
+    return file;
+  }
+}
+
 /** Uploads a file: straight to Vercel Blob when configured, otherwise through the server to disk. */
-export async function uploadFile(file: File, onProgress?: (p: number) => void): Promise<string> {
+export async function uploadFile(original: File, onProgress?: (p: number) => void): Promise<string> {
+  const file = await compressImage(original);
   const mode = await getUploadMode();
   if (mode.error) throw new Error(mode.error);
   if (!mode.blob) return xhrUpload(file, onProgress);

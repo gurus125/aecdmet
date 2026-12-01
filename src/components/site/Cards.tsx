@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, MapPin, Play } from "lucide-react";
 import { ART_CYCLE, eventCategoryLabel, newsCategoryLabel } from "@/lib/categories";
 import { cn, formatDate } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 export type EventView = {
   id: string;
@@ -13,6 +14,8 @@ export type EventView = {
   summary: string;
   cover: string;
   video?: string;
+  rsvpEnabled?: boolean;
+  rsvpDeadline?: Date | null;
 };
 
 export type NewsView = {
@@ -30,10 +33,13 @@ export function EventCard({ e, i = 0, large }: { e: EventView; i?: number; large
     <Link href={`/events/${e.slug}`} className="group flex h-full flex-col bg-white shadow-[0_1px_0_rgb(16_42_67/0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift">
       <div className={cn("img-zoom relative overflow-hidden bg-navy", large ? "aspect-[16/10] lg:aspect-auto lg:min-h-[320px] lg:flex-1" : "aspect-[3/2]")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={e.cover || ART_CYCLE[i % ART_CYCLE.length]} alt={e.cover ? e.title : ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={img(e.cover, 828) || ART_CYCLE[i % ART_CYCLE.length]} alt={e.cover ? e.title : ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <span className="absolute left-4 top-4 bg-navy/85 px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-gold uppercase backdrop-blur">
           {eventCategoryLabel(e.category)}
         </span>
+        {e.rsvpEnabled && (!e.rsvpDeadline || e.rsvpDeadline.getTime() + 86400000 > Date.now()) && (
+          <span className="absolute right-4 top-4 bg-gold px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-navy uppercase">Registration open</span>
+        )}
         {e.video && (
           <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-navy">
             <Play size={14} fill="currentColor" className="ml-0.5" />
@@ -73,7 +79,7 @@ export function NewsCard({ n, i = 0, featured }: { n: NewsView; i?: number; feat
     >
       <div className="img-zoom relative aspect-[3/2] overflow-hidden bg-navy">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={n.image || ART_CYCLE[(i + 1) % ART_CYCLE.length]} alt={n.image ? n.title : ""} loading="lazy" className="h-full w-full object-cover" />
+        <img src={img(n.image, 828) || ART_CYCLE[(i + 1) % ART_CYCLE.length]} alt={n.image ? n.title : ""} loading="lazy" className="h-full w-full object-cover" />
         {featured && <span className="absolute left-4 top-4 bg-gold px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-navy uppercase">Featured</span>}
       </div>
       <div>
@@ -104,7 +110,7 @@ export function MemberCard({ m, compact }: { m: MemberView; compact?: boolean })
       <div className="relative aspect-[4/5] overflow-hidden bg-navy">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={m.photo || "/art/portrait.svg"}
+          src={img(m.photo, 640) || "/art/portrait.svg"}
           alt={m.photo ? m.name : ""}
           loading="lazy"
           className="h-full w-full object-cover grayscale-[30%] transition-all duration-[1200ms] group-hover:scale-105 group-hover:grayscale-0"

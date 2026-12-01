@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/site/Markdown";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
@@ -6,7 +7,7 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import { getSettings } from "@/lib/settings";
 import { q } from "@/lib/queries";
-import { paragraphs } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 export const metadata: Metadata = { title: "Cadet Support", description: "Strengthening the relationship between experienced alumni and future maritime professionals." };
 
@@ -30,14 +31,12 @@ export default async function CadetPage() {
             <SectionHeading eyebrow="Alumni and Cadets" title="Experience, passed on" />
             <Reveal delay={0.1} className="mt-8 space-y-5 text-[17px] leading-relaxed">
               <p className="text-xl text-ink">{c.intro}</p>
-              {paragraphs(c.details).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              <Markdown source={c.details} />
             </Reveal>
           </div>
           <CurtainReveal className="aspect-[4/3] shadow-lift">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.image || "/art/vessel-profile.svg"} alt={c.image ? "Mentorship session" : ""} className="h-full w-full object-cover" />
+            <img src={img(c.image, 1200) || "/art/vessel-profile.svg"} alt={c.image ? "Mentorship session" : ""} className="h-full w-full object-cover" />
           </CurtainReveal>
         </div>
       </section>
@@ -70,7 +69,7 @@ export default async function CadetPage() {
             {images.slice(0, 3).map((p) => (
               <StaggerItem key={p.id} className="img-zoom aspect-[4/3] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-cover" />
+                <img src={img(p.image, 828)} alt={p.title} loading="lazy" className="h-full w-full object-cover" />
               </StaggerItem>
             ))}
           </Stagger>

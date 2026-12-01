@@ -3,6 +3,7 @@
 import type { Field } from "@/lib/fields";
 import { cn } from "@/lib/utils";
 import { MediaInput } from "./MediaInput";
+import { MarkdownEditor } from "./MarkdownEditor";
 
 export const inputCls = "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-gold/30";
 
@@ -27,8 +28,10 @@ export function FieldInput({ f, value, error, dynamicOptions }: { f: Field; valu
   let control: React.ReactNode;
   switch (f.type) {
     case "textarea":
+      control = <textarea name={f.name} defaultValue={str} rows={4} className={cn(inputCls, invalid && "border-danger")} />;
+      break;
     case "richtext":
-      control = <textarea name={f.name} defaultValue={str} rows={f.type === "richtext" ? 12 : 4} className={cn(inputCls, invalid && "border-danger")} />;
+      control = <MarkdownEditor name={f.name} defaultValue={str} invalid={invalid} />;
       break;
     case "image":
     case "video":
@@ -60,7 +63,18 @@ export function FieldInput({ f, value, error, dynamicOptions }: { f: Field; valu
       control = <input type="url" name={f.name} defaultValue={str} placeholder="https://" className={cn(inputCls, invalid && "border-danger")} />;
       break;
     default:
-      control = <input name={f.name} defaultValue={str} className={cn(inputCls, invalid && "border-danger")} />;
+      control = (
+        <>
+          <input name={f.name} defaultValue={str} list={f.suggestions ? `dl-${f.name}` : undefined} autoComplete={f.suggestions ? "off" : undefined} className={cn(inputCls, invalid && "border-danger")} />
+          {f.suggestions && (
+            <datalist id={`dl-${f.name}`}>
+              {f.suggestions.map((o) => (
+                <option key={o} value={o} />
+              ))}
+            </datalist>
+          )}
+        </>
+      );
   }
 
   return (

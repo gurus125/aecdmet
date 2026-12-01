@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { videoEmbedUrl } from "@/lib/utils";
+import { img } from "@/lib/img";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -58,7 +59,7 @@ export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, fact
       {/* Background: video → photo → animated sea illustration */}
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         {video && !embed ? (
-          <video className="h-full w-full object-cover" src={video} autoPlay muted loop playsInline poster={image || undefined} />
+          <video className="h-full w-full object-cover" src={video} autoPlay muted loop playsInline poster={img(image, 1920) || undefined} />
         ) : embed ? (
           <iframe
             title="Background video"
@@ -68,7 +69,7 @@ export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, fact
           />
         ) : image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" className="h-full w-full animate-kenburns object-cover" />
+          <img src={img(image, 1920)} alt="" className="h-full w-full animate-kenburns object-cover" />
         ) : (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}

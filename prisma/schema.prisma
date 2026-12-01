@@ -66,8 +66,13 @@ model Event {
   video     String        @default("")
   featured  Boolean       @default(false)
   published Boolean       @default(true)
+  /// Online registration (RSVP)
+  rsvpEnabled  Boolean   @default(false)
+  rsvpDeadline DateTime?
+  capacity     Int       @default(0)
   createdAt DateTime      @default(now())
   gallery   GalleryItem[]
+  rsvps     Rsvp[]
 }
 
 model GalleryItem {
@@ -116,6 +121,8 @@ model MembershipCategory {
   id          String   @id @default(cuid())
   name        String
   fee         String   @default("")
+  /// Amount in rupees collected online via Razorpay (0 = no online payment)
+  amount      Int      @default(0)
   description String   @default("")
   order       Int      @default(0)
   published   Boolean  @default(true)
@@ -158,7 +165,14 @@ model MembershipApplication {
   /// "pending", "approved", "rejected"
   status       String   @default("pending")
   adminNotes   String   @default("")
+  /// Secret token for the payment link (/pay/<token>)
+  payToken     String?
+  amount       Int      @default(0)
+  paid         Boolean  @default(false)
+  memberId     String?
   createdAt    DateTime @default(now())
+
+  @@index([payToken])
 }
 
 model ContactMessage {
@@ -179,4 +193,111 @@ model MediaFile {
   mime      String
   size      Int
   createdAt DateTime @default(now())
+}
+
+/// The association's register of members, with their designation at AEC-DMET.
+model Member {
+  id             String    @id @default(cuid())
+  membershipNo   String    @default("")
+  fullName       String
+  /// e.g. President, Secretary, Life Member, Ordinary Member
+  designation    String    @default("Member")
+  category       String    @default("")
+  /// active, lapsed, inactive, deceased
+  status         String    @default("active")
+  email          String?   @unique
+  phone          String    @default("")
+  institute      String    @default("DMET")
+  batch          String    @default("")
+  yearOfPassing  String    @default("")
+  profession     String    @default("")
+  organisation   String    @default("")
+  city           String    @default("")
+  country        String    @default("India")
+  address        String    @default("")
+  photo          String    @default("")
+  bio            String    @default("")
+  linkedin       String    @default("")
+  joinedOn       DateTime?
+  validUntil     DateTime?
+  feePaid        Boolean   @default(false)
+  notes          String    @default("")
+  /// Executive Committee page
+  onCommittee    Boolean   @default(false)
+  committeeGroup String    @default("office")
+  committeeOrder Int       @default(0)
+  /// Member portal & directory
+  showInDirectory Boolean  @default(true)
+  showContact    Boolean   @default(false)
+  passwordHash   String?
+  /// sha256 of the invite / password-reset token
+  tokenHash      String?   @unique
+  tokenExpires   DateTime?
+  lastLoginAt    DateTime?
+  applicationId  String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([fullName])
+  @@index([batch])
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  purpose       String   @default("membership")
+  applicationId String?
+  name          String   @default("")
+  email         String   @default("")
+  phone         String   @default("")
+  /// Amount in paise
+  amount        Int
+  currency      String   @default("INR")
+  orderId       String   @unique
+  paymentId     String?
+  /// created, paid, failed
+  status        String   @default("created")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Rsvp {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fullName  String
+  email     String
+  phone     String   @default("")
+  batch     String   @default("")
+  guests    Int      @default(0)
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, email])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String   @default("")
+  token     String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Campaign {
+  id         String   @id @default(cuid())
+  subject    String
+  body       String
+  audience   String
+  recipients Int      @default(0)
+  sentAt     DateTime @default(now())
+}
+
+/// Used for rate limiting form submissions and logins (works across serverless instances).
+model RateHit {
+  id  String   @id @default(cuid())
+  key String
+  at  DateTime @default(now())
+
+  @@index([key, at])
 }
