@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, CheckCircle2, CircleAlert, ClipboardList, Download, FileText, Images, Inbox, IndianRupee, Megaphone, Newspaper, Users } from "lucide-react";
 import { emailConfigured } from "@/lib/email";
 import { razorpayConfigured } from "@/lib/razorpay";
-import { blobEnabled } from "@/lib/uploads";
+import { storageMode } from "@/lib/uploads";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
@@ -18,7 +18,11 @@ export default async function Dashboard() {
   const setup = [
     { ok: !!process.env.DATABASE_URL, label: "Database", hint: "DATABASE_URL" },
     { ok: (process.env.AUTH_SECRET ?? "").length >= 16, label: "Secure sign-in", hint: "AUTH_SECRET" },
-    { ok: !process.env.VERCEL || blobEnabled(), label: "File storage for photos & videos", hint: "Vercel Blob (BLOB_READ_WRITE_TOKEN)" },
+    {
+      ok: storageMode() !== "database",
+      label: storageMode() === "database" ? "Large videos (photos already work, stored in the database)" : "File storage for photos & videos",
+      hint: "Optional: connect a Vercel Blob store for files over 4 MB",
+    },
     { ok: emailConfigured(), label: "Email notifications & newsletter", hint: "RESEND_API_KEY + EMAIL_FROM" },
     { ok: razorpayConfigured(), label: "Online membership payments", hint: "RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET" },
     { ok: !!process.env.RAZORPAY_WEBHOOK_SECRET || !razorpayConfigured(), label: "Payment webhook", hint: "RAZORPAY_WEBHOOK_SECRET" },

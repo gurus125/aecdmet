@@ -6,7 +6,7 @@
 export function img(src: string | null | undefined, w: 384 | 640 | 828 | 1080 | 1200 | 1920 | 2048 = 1200) {
   if (!src) return "";
   const optimisable =
-    (src.startsWith("/uploads/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(src)) &&
+    (src.startsWith("/uploads/") || src.startsWith("/files/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(src)) &&
     /\.(jpe?g|png|webp|avif|gif)(\?|$)/i.test(src);
   return optimisable ? `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=78` : src;
 }

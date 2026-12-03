@@ -324,3 +324,13 @@ model FinancialYear {
   order        Int       @default(0)
   createdAt    DateTime  @default(now())
 }
+
+/// Uploaded file kept in the database — used when no Vercel Blob store is connected (serverless disk is read-only).
+model StoredFile {
+  id        String   @id @default(cuid())
+  name      String
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}

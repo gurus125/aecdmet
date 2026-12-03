@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { FileText, Film, ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { cn, isVideoFile, videoEmbedUrl, youtubeThumb } from "@/lib/utils";
 
-let uploadMode: Promise<{ blob: boolean; error: string | null }> | null = null;
+let uploadMode: Promise<{ blob: boolean; error: string | null; maxBytes?: number | null }> | null = null;
 function getUploadMode() {
   uploadMode ??= fetch("/api/admin/upload")
     .then((r) => r.json())
@@ -69,6 +69,12 @@ export async function uploadFile(original: File, onProgress?: (p: number) => voi
   const file = await compressImage(original);
   const mode = await getUploadMode();
   if (mode.error) throw new Error(mode.error);
+  if (mode.maxBytes && file.size > mode.maxBytes)
+    throw new Error(
+      file.type.startsWith("video/")
+        ? "Videos over 4 MB can't be stored yet — paste a YouTube link instead, or connect Vercel Blob storage."
+        : "This file is over 4 MB. Please use a smaller file, or connect Vercel Blob storage.",
+    );
   if (!mode.blob) return xhrUpload(file, onProgress);
   const { upload } = await import("@vercel/blob/client");
   const now = new Date();
