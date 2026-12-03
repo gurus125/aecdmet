@@ -30,6 +30,7 @@ import {
   Megaphone,
   BellRing,
   Landmark,
+  UserCheck,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,7 @@ const GROUPS = [
     title: "Members",
     items: [
       { href: "/admin/members", label: "Member register", I: Contact },
+      { href: "/admin/committee-submissions", label: "Committee submissions", I: UserCheck, badge: "committee" },
       { href: "/admin/newsletter", label: "Newsletter", I: Megaphone },
     ],
   },

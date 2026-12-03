@@ -18,6 +18,7 @@ import { issueMemberToken } from "@/lib/memberAuth";
 import { siteOrigin } from "@/lib/site";
 import { parseCsv } from "@/lib/csv";
 import { randomBytes } from "node:crypto";
+import { rotateCommitteeKey, setCommitteeFormOpen } from "@/lib/committeeForm";
 import type { Field } from "@/lib/fields";
 
 /* ---------------- Auth ---------------- */
@@ -494,4 +495,54 @@ export async function removeSubscriber(id: string) {
   await requireAdmin();
   await prisma.subscriber.delete({ where: { id } });
   revalidatePath("/admin/newsletter");
+}
+
+/* ---------------- Committee self-service submissions ---------------- */
+
+export async function approveCommitteeSubmission(id: string, fd: FormData) {
+  await requireAdmin();
+  const s = await prisma.committeeSubmission.findUnique({ where: { id } });
+  if (!s || s.status !== "pending") return;
+  const group = fd.get("committeeGroup") === "member" ? "member" : "office";
+  const order = parseInt(String(fd.get("committeeOrder") ?? "0"), 10) || 0;
+  const details = {
+    fullName: s.fullName,
+    designation: s.designation,
+    institute: s.institute,
+    // Only overwrite existing member details with values that were actually provided
+    ...Object.fromEntries(
+      (["phone", "batch", "yearOfPassing", "profession", "organisation", "city", "linkedin", "bio", "photo"] as const).filter((k) => s[k]).map((k) => [k, s[k]]),
+    ),
+    onCommittee: true,
+    committeeGroup: group,
+    committeeOrder: order,
+  };
+  const existing = await prisma.member.findUnique({ where: { email: s.email } });
+  const m = existing
+    ? await prisma.member.update({ where: { id: existing.id }, data: details })
+    : await prisma.member.create({ data: { ...details, email: s.email, status: "active" } });
+  await prisma.committeeSubmission.update({ where: { id }, data: { status: "approved", memberId: m.id } });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/committee-submissions");
+}
+
+export async function rejectCommitteeSubmission(id: string) {
+  await requireAdmin();
+  const s = await prisma.committeeSubmission.findUnique({ where: { id } });
+  if (!s) return;
+  if (s.photo) await removeStoredFile(s.photo);
+  await prisma.committeeSubmission.delete({ where: { id } });
+  revalidatePath("/admin/committee-submissions");
+}
+
+export async function newCommitteeFormLink() {
+  await requireAdmin();
+  await rotateCommitteeKey();
+  revalidatePath("/admin/committee-submissions");
+}
+
+export async function toggleCommitteeForm(open: boolean) {
+  await requireAdmin();
+  await setCommitteeFormOpen(open);
+  revalidatePath("/admin/committee-submissions");
 }

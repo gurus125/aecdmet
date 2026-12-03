@@ -334,3 +334,25 @@ model StoredFile {
   data      Bytes
   createdAt DateTime @default(now())
 }
+
+/// Details sent by a committee member through the private self-service form; published only after admin approval.
+model CommitteeSubmission {
+  id            String   @id @default(cuid())
+  fullName      String
+  designation   String
+  email         String
+  phone         String   @default("")
+  institute     String   @default("DMET")
+  batch         String   @default("")
+  yearOfPassing String   @default("")
+  profession    String   @default("")
+  organisation  String   @default("")
+  city          String   @default("")
+  linkedin      String   @default("")
+  bio           String   @default("")
+  photo         String   @default("")
+  /// pending, approved, rejected
+  status        String   @default("pending")
+  memberId      String?
+  createdAt     DateTime @default(now())
+}
