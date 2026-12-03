@@ -29,6 +29,7 @@ import {
   Contact,
   Megaphone,
   BellRing,
+  Landmark,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,7 @@ const GROUPS = [
       { href: "/admin/messages", label: "Messages", I: Inbox, badge: "messages" },
       { href: "/admin/registrations", label: "Event registrations", I: ClipboardList },
       { href: "/admin/payments", label: "Payments", I: IndianRupee },
+      { href: "/admin/finance", label: "Finance & audit", I: Landmark },
     ],
   },
   {

@@ -14,7 +14,8 @@ export type Resource = {
     | "membershipCategory"
     | "faq"
     | "cadetProgram"
-    | "member";
+    | "member"
+    | "financialYear";
   label: string;
   singular: string;
   description: string;
@@ -397,6 +398,52 @@ export const RESOURCES: Resource[] = [
     orderBy: [{ order: "asc" }],
   },
 ];
+
+RESOURCES.push({
+  key: "finance",
+  model: "financialYear",
+  label: "Finance & audit",
+  singular: "Financial year",
+  description: "Audited accounts shown on the Finance & Transparency page. Add one record per financial year.",
+  fields: [
+    { name: "label", label: "Financial year (e.g. 2025–26)", type: "text", required: true, section: "Audit" },
+    { name: "periodEnd", label: "Year ended on", type: "date" },
+    { name: "auditor", label: "Auditor (firm)", type: "text" },
+    { name: "auditorFrn", label: "Firm registration no. (FRN)", type: "text" },
+    { name: "udin", label: "UDIN", type: "text" },
+    { name: "auditDate", label: "Date of audit report", type: "date" },
+    { name: "registration", label: "Registration statement", type: "text", wide: true },
+    { name: "opinion", label: "Auditor's opinion (short quote)", type: "textarea", wide: true },
+    { name: "reportFile", label: "Audit report & certificate (PDF)", type: "file", wide: true },
+    {
+      name: "income",
+      label: "Income — one line each: Label | Amount | group",
+      type: "textarea",
+      wide: true,
+      section: "Income & expenditure account",
+      help: "Group is free text, e.g. Donations & subscriptions, Interest, Restricted fund, Other.",
+    },
+    {
+      name: "expenditure",
+      label: "Expenditure — one line each: Label | Amount | category | note",
+      type: "textarea",
+      wide: true,
+      help: "Category must be one of: students, campus, alumni, admin. The note (optional) explains the item on the website.",
+    },
+    { name: "liabilities", label: "Funds / liabilities — Label | Amount | note", type: "textarea", wide: true, section: "Balance sheet" },
+    { name: "assets", label: "Assets — Label | Amount | note", type: "textarea", wide: true },
+    { name: "studentStory", label: "How this year's funds helped students (optional extra text)", type: "richtext", wide: true, section: "Story" },
+    ORDER,
+    PUBLISHED,
+  ],
+  columns: [
+    { name: "label", label: "Year" },
+    { name: "auditor", label: "Auditor" },
+    { name: "published", label: "Published" },
+  ],
+  orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+  publicPath: () => "/finance",
+});
 
 export function getResource(key: string) {
   return RESOURCES.find((r) => r.key === key);

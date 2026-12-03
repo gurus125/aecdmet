@@ -196,3 +196,11 @@
 .rich table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .rich th, .rich td { border-bottom: 1px solid var(--color-line); padding: 0.6em 0.4em; text-align: left; }
 .rich-light, .rich-light strong, .rich-light h2, .rich-light h3 { color: #fff; }
+
+/* Chart series colours — validated categorical palette (light surface; all 4 pass CVD & normal-vision checks) */
+.viz-root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+}

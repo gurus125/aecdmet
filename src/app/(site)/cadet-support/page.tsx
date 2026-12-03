@@ -6,13 +6,22 @@ import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import { getSettings } from "@/lib/settings";
+import { prisma } from "@/lib/db";
+import { inr, parseLines, sum } from "@/lib/finance";
+import { Counter } from "@/components/site/Counter";
 import { q } from "@/lib/queries";
 import { img } from "@/lib/img";
 
 export const metadata: Metadata = { title: "Cadet Support", description: "Strengthening the relationship between experienced alumni and future maritime professionals." };
 
 export default async function CadetPage() {
-  const [s, programs] = await Promise.all([getSettings(), q.cadet()]);
+  const [s, programs, fy] = await Promise.all([
+    getSettings(),
+    q.cadet(),
+    prisma.financialYear.findFirst({ where: { published: true }, orderBy: [{ order: "asc" }, { periodEnd: "desc" }] }).catch(() => null),
+  ]);
+  const studentLines = fy ? parseLines(fy.expenditure).filter((l) => l.category === "students") : [];
+  const studentTotal = sum(studentLines);
   const c = s.cadet;
   const images = programs.filter((p) => p.image);
 
@@ -62,6 +71,35 @@ export default async function CadetPage() {
           </Stagger>
         </div>
       </section>
+
+      {fy && studentTotal > 0 && (
+        <section className="py-24 sm:py-28">
+          <div className="container-x grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <SectionHeading eyebrow={`Funded by alumni · FY ${fy.label}`} title="Where alumni support went" />
+              <Reveal delay={0.1}>
+                <p className="mt-6 text-lg leading-relaxed">
+                  In the audited accounts for FY {fy.label}, <strong className="font-semibold text-navy">{inr(studentTotal)}</strong> went directly to cadet prizes,
+                  competitions and student events.
+                </p>
+                <Link href="/finance" className="btn btn-navy mt-8">
+                  See the audited accounts <ArrowRight size={14} />
+                </Link>
+              </Reveal>
+            </div>
+            <Stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+              {studentLines.map((l) => (
+                <StaggerItem key={l.label} className="border border-line bg-paper p-6">
+                  <p className="font-serif text-3xl text-navy">
+                    <Counter value={inr(l.amount)} />
+                  </p>
+                  <p className="mt-2 text-[15px] text-ink">{l.label}</p>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </section>
+      )}
 
       {images.length > 0 && (
         <section className="py-6">

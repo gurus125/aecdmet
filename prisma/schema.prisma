@@ -301,3 +301,26 @@ model RateHit {
 
   @@index([key, at])
 }
+
+/// Audited accounts for one financial year (Finance & Transparency page).
+/// Line fields hold one item per line: "Label | Amount | category | note".
+model FinancialYear {
+  id           String    @id @default(cuid())
+  label        String
+  periodEnd    DateTime?
+  auditor      String    @default("")
+  auditorFrn   String    @default("")
+  udin         String    @default("")
+  auditDate    DateTime?
+  opinion      String    @default("")
+  registration String    @default("")
+  income       String    @default("")
+  expenditure  String    @default("")
+  liabilities  String    @default("")
+  assets       String    @default("")
+  studentStory String    @default("")
+  reportFile   String    @default("")
+  published    Boolean   @default(true)
+  order        Int       @default(0)
+  createdAt    DateTime  @default(now())
+}
