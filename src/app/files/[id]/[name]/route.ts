@@ -15,6 +15,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     "X-Content-Type-Options": "nosniff",
   };
   if (f.mime === "image/svg+xml") headers["Content-Security-Policy"] = "script-src 'none'";
+  // Videos: let the browser cache, but keep CDNs (e.g. Vercel's) from caching a full 200 response and
+  // ignoring Range requests — Safari/iOS will not play a video unless partial (206) responses work.
+  if (f.mime.startsWith("video/")) {
+    headers["CDN-Cache-Control"] = "no-store";
+    headers["Vercel-CDN-Cache-Control"] = "no-store";
+  }
   const m = req.headers.get("range")?.match(/bytes=(\d*)-(\d*)/);
   if (m) {
     const start = m[1] ? parseInt(m[1], 10) : Math.max(0, buf.length - parseInt(m[2], 10));

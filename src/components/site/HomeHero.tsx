@@ -42,7 +42,7 @@ export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, fact
     <section ref={ref} className="grid-lines relative flex min-h-[100svh] flex-col overflow-hidden text-white">
       {/* Optional admin-set background video / photo, kept subtle under the night-sea treatment */}
       {(video || image) && (
-        <div className="absolute inset-0 opacity-25">
+        <div className="absolute inset-0">
           {video && !embed ? (
             <video className="h-full w-full object-cover" src={video} autoPlay muted loop playsInline poster={img(image, 1920) || undefined} />
           ) : embed ? (
@@ -56,7 +56,9 @@ export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, fact
             // eslint-disable-next-line @next/next/no-img-element
             <img src={img(image, 1920)} alt="" className="h-full w-full animate-kenburns object-cover" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-navy/40 via-navy/70 to-navy" />
+          {/* Video shown at full strength; dark fade only behind the headline (left) and at the bottom edge */}
+          <div className="absolute inset-0 bg-gradient-to-r from-navy-ink/90 via-navy-ink/50 to-navy-ink/0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-navy-ink/80 via-transparent to-navy-ink/50" />
         </div>
       )}
       <Particles />
