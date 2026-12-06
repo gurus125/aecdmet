@@ -26,6 +26,7 @@ export type NewsView = {
   date: Date | null;
   excerpt: string;
   image: string;
+  author?: string;
 };
 
 export function EventCard({ e, i = 0, large }: { e: EventView; i?: number; large?: boolean }) {
@@ -74,7 +75,7 @@ export function EventCard({ e, i = 0, large }: { e: EventView; i?: number; large
 export function NewsCard({ n, i = 0, featured }: { n: NewsView; i?: number; featured?: boolean }) {
   return (
     <Link
-      href={`/news/${n.slug}`}
+      href={`/blogs/${n.slug}`}
       className={cn("group grid h-full gap-6 transition-all duration-500", featured ? "md:grid-cols-2 md:items-center md:gap-12" : "content-start")}
     >
       <div className="img-zoom relative aspect-[3/2] overflow-hidden bg-navy rounded-2xl">
@@ -89,6 +90,12 @@ export function NewsCard({ n, i = 0, featured }: { n: NewsView; i?: number; feat
             <>
               <span className="h-1 w-1 rounded-full bg-line" />
               <span className="text-muted">{formatDate(n.date)}</span>
+            </>
+          )}
+          {n.author && (
+            <>
+              <span className="h-1 w-1 rounded-full bg-line" />
+              <span className="normal-case tracking-normal text-muted">By {n.author}</span>
             </>
           )}
         </p>

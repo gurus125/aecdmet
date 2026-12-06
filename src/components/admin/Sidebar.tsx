@@ -63,7 +63,7 @@ const GROUPS = [
     items: [
       { href: "/admin/events", label: "Events", I: CalendarDays },
       { href: "/admin/gallery", label: "Gallery", I: Images },
-      { href: "/admin/news", label: "News", I: Newspaper },
+      { href: "/admin/blogs", label: "Blogs", I: Newspaper },
       { href: "/admin/committee", label: "Committee", I: Users },
       { href: "/admin/milestones", label: "History milestones", I: History },
       { href: "/admin/archive", label: "Archive", I: BookOpen },

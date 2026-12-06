@@ -107,7 +107,7 @@ export function NewsFilterGrid({ items, cats, initial = "all" }: { items: NewsVi
               )}
             </>
           ) : (
-            <EmptyState className="mt-10" title="Nothing published in this category yet" text="News and announcements will appear here as they are published." />
+            <EmptyState className="mt-10" title="Nothing published in this category yet" text="Blog posts will appear here as they are published." />
           )}
         </motion.div>
       </AnimatePresence>

@@ -46,7 +46,7 @@ export default async function Dashboard() {
     { label: "Upcoming event registrations", value: upcomingRsvps, href: "/admin/registrations", I: ClipboardList },
     { label: "Newsletter subscribers", value: subscribers, href: "/admin/newsletter", I: Megaphone },
     { label: "Events", value: events, href: "/admin/events", I: CalendarDays },
-    { label: "News articles", value: news, href: "/admin/news", I: Newspaper },
+    { label: "Blog posts", value: news, href: "/admin/blogs", I: Newspaper },
     { label: "Gallery items", value: gallery, href: "/admin/gallery", I: Images },
     { label: "Committee entries", value: committee, href: "/admin/committee", I: Users },
   ];
@@ -156,7 +156,7 @@ export default async function Dashboard() {
           {[
             ["/admin/events/new", "Add event"],
             ["/admin/gallery", "Upload photos"],
-            ["/admin/news/new", "Publish news"],
+            ["/admin/blogs/new", "Write a blog post"],
             ["/admin/members/new", "Add member"],
             ["/admin/settings/home", "Edit home page / hero video"],
             ["/admin/settings/contact", "Update contact details"],

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return n ? { title: n.title, description: n.excerpt || undefined, openGraph: n.image ? { images: [n.image] } : undefined } : {};
 }
 
-export default async function NewsArticle({ params }: P) {
+export default async function BlogPost({ params }: P) {
   const n = await load((await params).slug);
   if (!n) notFound();
   const more = await prisma.newsPost.findMany({ where: { published: true, NOT: { id: n.id } }, orderBy: [{ date: { sort: "desc", nulls: "last" } }], take: 3 }).catch(() => []);
@@ -32,8 +32,8 @@ export default async function NewsArticle({ params }: P) {
       <PageHero
         eyebrow={newsCategoryLabel(n.category)}
         title={n.title}
-        subtitle={n.date ? formatDate(n.date) : undefined}
-        crumbs={[{ href: "/news", label: "News" }, { label: "Article" }]}
+        subtitle={[n.author && `By ${n.author}`, n.date && formatDate(n.date)].filter(Boolean).join(" · ") || undefined}
+        crumbs={[{ href: "/blogs", label: "Blogs" }, { label: "Post" }]}
         art="/art/document.svg"
       />
       <article className="py-20 sm:py-28">
@@ -53,8 +53,8 @@ export default async function NewsArticle({ params }: P) {
             <Markdown source={n.body} />
           </Reveal>
           <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
-            <Link href="/news" className="link-arrow">
-              <ArrowLeft size={14} /> All news
+            <Link href="/blogs" className="link-arrow">
+              <ArrowLeft size={14} /> All blogs
             </Link>
             <ShareButtons title={n.title} />
           </div>
@@ -63,7 +63,7 @@ export default async function NewsArticle({ params }: P) {
       {more.length > 0 && (
         <section className="bg-paper py-20 sm:py-28">
           <div className="container-x">
-            <SectionHeading eyebrow="More News" title="Further updates" />
+            <SectionHeading eyebrow="More blogs" title="Keep reading" />
             <Stagger className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-3">
               {more.map((m, i) => (
                 <StaggerItem key={m.id}>

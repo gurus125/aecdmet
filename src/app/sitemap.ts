@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = await siteOrigin();
-  const pages = ["", "/about", "/history", "/committee", "/membership", "/events", "/cadet-support", "/news", "/contact", "/finance"].map((p) => ({
+  const pages = ["", "/about", "/history", "/committee", "/membership", "/events", "/cadet-support", "/blogs", "/contact", "/finance"].map((p) => ({
     url: `${base}${p}`,
-    changeFrequency: (p === "" || p === "/news" || p === "/events" ? "weekly" : "monthly") as "weekly" | "monthly",
+    changeFrequency: (p === "" || p === "/blogs" || p === "/events" ? "weekly" : "monthly") as "weekly" | "monthly",
     priority: p === "" ? 1 : 0.7,
   }));
   const [events, news] = await Promise.all([
@@ -18,6 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...pages,
     ...events.map((e) => ({ url: `${base}/events/${e.slug}`, lastModified: e.createdAt, priority: 0.6 })),
-    ...news.map((n) => ({ url: `${base}/news/${n.slug}`, lastModified: n.createdAt, priority: 0.6 })),
+    ...news.map((n) => ({ url: `${base}/blogs/${n.slug}`, lastModified: n.createdAt, priority: 0.6 })),
   ];
 }

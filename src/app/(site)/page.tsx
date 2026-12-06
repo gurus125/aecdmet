@@ -451,15 +451,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* News */}
+      {/* Blogs */}
       <section className="bg-white py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading
-            eyebrow="News & announcements"
-            title={<>Latest updates</>}
+            eyebrow="Blogs"
+            title={
+              <>
+                Stories, insights
+                <br />
+                <em>&amp; updates.</em>
+              </>
+            }
             action={
-              <Link href="/news" className="link-arrow">
-                All news <ArrowRight size={15} />
+              <Link href="/blogs" className="link-arrow">
+                All blogs <ArrowRight size={15} />
               </Link>
             }
           />
@@ -472,7 +478,7 @@ export default async function HomePage() {
               ))}
             </Stagger>
           ) : (
-            <EmptyState className="mt-14" title="News will appear here soon" text="Announcements from the association are published here." />
+            <EmptyState className="mt-14" title="Blog posts will appear here soon" text="Stories, insights and announcements from the association are published here." />
           )}
         </div>
       </section>

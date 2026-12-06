@@ -24,7 +24,7 @@ const NAV: NavItem[] = [
   { href: "/membership", label: "Membership" },
   { href: "/events", label: "Events & Gallery" },
   { href: "/cadet-support", label: "Cadet Support" },
-  { href: "/news", label: "News" },
+  { href: "/blogs", label: "Blogs" },
   { href: "/contact", label: "Contact" },
 ];
 

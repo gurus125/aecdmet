@@ -98,6 +98,8 @@ model NewsPost {
   excerpt   String    @default("")
   body      String    @default("")
   image     String    @default("")
+  /// Blog author (optional)
+  author    String    @default("")
   featured  Boolean   @default(false)
   published Boolean   @default(true)
   createdAt DateTime  @default(now())
