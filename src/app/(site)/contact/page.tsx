@@ -35,7 +35,7 @@ export default async function ContactPage() {
             <Reveal delay={0.1} className="mt-10 space-y-4">
               {items.length ? (
                 items.map(({ I, label, value, href }) => (
-                  <div key={label} className="group flex gap-5 border border-line p-6 transition-all duration-500 hover:border-gold hover:shadow-lift">
+                  <div key={label} className="group flex gap-5 border border-line p-6 transition-all duration-500 hover:border-gold hover:shadow-lift rounded-2xl">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy text-gold transition-transform duration-500 group-hover:rotate-[360deg]">
                       <I size={18} />
                     </span>
@@ -58,7 +58,7 @@ export default async function ContactPage() {
             </Reveal>
           </div>
           <Reveal delay={0.15} className="lg:col-span-7">
-            <div className="border border-line bg-paper p-6 sm:p-10">
+            <div className="border border-line bg-paper p-6 sm:p-10 rounded-2xl">
               <h2 className="text-3xl">Send a message</h2>
               <p className="mb-8 mt-2 text-[15px]">
                 Complete the form and your message will be sent to the association. Fields marked <span className="text-danger">*</span> are required.

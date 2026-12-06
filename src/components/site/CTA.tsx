@@ -1,32 +1,40 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "./Motion";
+import { Marquee, Particles } from "./Ambient";
 
 export function CTA() {
   return (
-    <section className="relative overflow-hidden bg-navy py-24 text-white sm:py-32">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/art/propeller.svg" alt="" aria-hidden className="pointer-events-none absolute -left-24 top-1/2 w-[560px] -translate-y-1/2 animate-[spin_120s_linear_infinite] opacity-40" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/art/body-plan.svg" alt="" aria-hidden className="pointer-events-none absolute -right-20 top-0 h-full opacity-30" />
-      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-      <div className="container-x relative text-center">
-        <Reveal>
-          <p className="eyebrow eyebrow-light mb-6 justify-center">Membership</p>
-          <h2 className="mx-auto max-w-3xl text-4xl leading-tight text-white sm:text-6xl">Stay Connected to Your Roots</h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/70">
+    <section className="grid-lines relative overflow-hidden text-white">
+      <Particles />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/10 blur-[110px]" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[760px] -translate-x-1/2 -translate-y-1/2" aria-hidden>
+        <div className="absolute inset-0 rounded-full border border-white/[0.05]" />
+        <div className="absolute inset-[14%] animate-[spin_80s_linear_infinite] rounded-full border border-dashed border-gold/15" />
+        <div className="absolute inset-[30%] animate-[spinrev_60s_linear_infinite] rounded-full border border-dashed border-white/[0.07]" />
+      </div>
+      <div className="container-x relative py-28 text-center sm:py-36">
+        <Reveal className="flex flex-col items-center">
+          <p className="eyebrow eyebrow-light mb-7">Membership</p>
+          <h2 className="mx-auto max-w-4xl text-[42px] leading-[1.02] text-white sm:text-7xl">
+            Stay connected
+            <br />
+            <em>to your roots.</em>
+          </h2>
+          <p className="mx-auto mt-7 max-w-xl text-lg text-white/65">
             Be part of a community that celebrates the heritage, achievements and enduring connections of DMET ex-cadets.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link href="/membership#apply" className="btn btn-gold">
-              Become a Member <ArrowRight size={14} />
+              Become a member <ArrowRight size={15} />
             </Link>
             <Link href="/contact" className="btn btn-ghost-light">
-              Contact the Association
+              Contact the association
             </Link>
           </div>
         </Reveal>
       </div>
+      <Marquee words={["Connect", "Support", "Advance", "Celebrate", "AEC-DMET", "One legacy", "One fraternity"]} />
     </section>
   );
 }

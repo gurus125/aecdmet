@@ -75,7 +75,7 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        scrolled ? "border-b border-white/10 bg-navy-deep/90 shadow-lift backdrop-blur-md" : "border-b border-white/5 bg-transparent",
+        scrolled ? "border-b border-white/10 bg-navy-ink/80 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.6)] backdrop-blur-xl" : "border-b border-white/5 bg-transparent",
       )}
     >
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-gold focus:px-3 focus:py-2 focus:text-navy">
@@ -143,7 +143,7 @@ export function Header({ shortName, siteName, logo }: { shortName: string; siteN
           >
             <UserRound size={17} />
           </Link>
-          <Link href="/membership#apply" className="btn btn-gold hidden whitespace-nowrap !px-4 !py-3 sm:inline-flex min-[1420px]:!px-5">
+          <Link href="/membership#apply" className="btn btn-gold hidden whitespace-nowrap !px-4 !py-2.5 !text-[13px] sm:inline-flex min-[1420px]:!px-5">
             Become a Member
           </Link>
           <button

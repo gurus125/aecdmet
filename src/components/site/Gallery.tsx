@@ -58,7 +58,7 @@ export function Gallery({ items, className }: { items: GalleryView[]; className?
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: (i % 3) * 0.08 }}
-              className="group img-zoom relative mb-4 block w-full overflow-hidden bg-navy text-left"
+              className="group img-zoom relative mb-4 block w-full overflow-hidden rounded-2xl bg-navy text-left"
               aria-label={g.caption ? `Open: ${g.caption}` : "Open photograph"}
             >
               {t ? (

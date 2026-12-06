@@ -39,14 +39,14 @@ export default async function NewsArticle({ params }: P) {
       <article className="py-20 sm:py-28">
         <div className="mx-auto max-w-3xl px-5">
           {n.image && (
-            <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift">
+            <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift rounded-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img(n.image, 1200)} alt={n.title} className="h-full w-full object-cover" />
             </CurtainReveal>
           )}
           {n.excerpt && (
             <Reveal>
-              <p className="mb-8 font-serif text-2xl leading-relaxed text-navy">{n.excerpt}</p>
+              <p className="mb-8 font-quote text-2xl leading-relaxed text-ink">{n.excerpt}</p>
             </Reveal>
           )}
           <Reveal className="text-[17px] leading-relaxed text-ink">

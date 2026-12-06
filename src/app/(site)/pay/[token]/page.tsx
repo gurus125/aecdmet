@@ -17,7 +17,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
       <PageHero eyebrow="Membership" title="Membership fee" crumbs={[{ href: "/membership", label: "Membership" }, { label: "Payment" }]} art="/art/document.svg" />
       <section className="py-20 sm:py-28">
         <div className="mx-auto max-w-xl px-5">
-          <div className="border border-line bg-paper p-8 sm:p-10">
+          <div className="border border-line bg-paper p-8 sm:p-10 rounded-2xl">
             {a.paid ? (
               <div className="text-center">
                 <CheckCircle2 size={52} className="mx-auto text-gold" strokeWidth={1.3} />

@@ -90,7 +90,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <p className="eyebrow mb-6">Independent audit · {fyName}</p>
-            <blockquote className="border-l-2 border-gold pl-6 font-serif text-2xl leading-relaxed text-navy sm:text-[28px]">“{fy.opinion}”</blockquote>
+            <blockquote className="border-l-2 border-gold pl-6 font-quote text-2xl leading-relaxed text-ink sm:text-[28px]">“{fy.opinion}”</blockquote>
             <p className="mt-5 text-[15px] text-muted">
               — {fy.auditor}
               {fy.auditDate && `, ${formatDate(fy.auditDate)}`}
@@ -98,7 +98,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             {fy.registration && <p className="mt-8 flex gap-3 text-[15px]"><Landmark size={18} className="mt-0.5 shrink-0 text-gold-ink" />{fy.registration}</p>}
           </Reveal>
           <Reveal delay={0.1} className="lg:col-span-4 lg:col-start-9">
-            <div className="border border-line bg-paper p-8">
+            <div className="border border-line bg-paper p-8 rounded-2xl">
               <BadgeCheck size={36} className="text-gold-ink" strokeWidth={1.3} />
               <dl className="mt-6 space-y-4 text-[15px]">
                 <div><dt className="text-xs text-muted">Auditor</dt><dd className="text-ink">{fy.auditor}</dd></div>
@@ -127,7 +127,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               { v: studentTotal, l: "Directly for cadets & students", s: `${Math.round((studentTotal / totalSpend) * 100)}% of all spending` },
               { v: funds, l: "Funds held at year end", s: fdRow ? `incl. ${inr(fdRow.amount)} in fixed deposit` : "Bank, deposits and cash" },
             ].map((x) => (
-              <StaggerItem key={x.l} className="bg-navy p-8">
+              <StaggerItem key={x.l} className="bg-navy p-8 rounded-2xl">
                 <p className="font-serif text-4xl text-gold sm:text-[42px]">
                   <Counter value={inr(x.v)} />
                 </p>
@@ -157,7 +157,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             {student.map((s) => {
               const I = studentIcon(s.label);
               return (
-                <StaggerItem key={s.label} className="group relative flex gap-5 overflow-hidden border border-line bg-white p-7 transition-shadow duration-500 hover:shadow-lift">
+                <StaggerItem key={s.label} className="group relative flex gap-5 overflow-hidden border border-line bg-white p-7 transition-shadow duration-500 hover:shadow-lift rounded-2xl">
                   <span className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-gold transition-transform duration-700 group-hover:scale-y-100" />
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy text-gold">
                     <I size={20} />
@@ -171,7 +171,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               );
             })}
             {campus.map((s) => (
-              <StaggerItem key={s.label} className="flex gap-5 border border-line bg-paper p-7 md:col-span-2">
+              <StaggerItem key={s.label} className="flex gap-5 border border-line bg-paper p-7 md:col-span-2 rounded-2xl">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold text-navy">
                   <Medal size={20} />
                 </span>
@@ -273,7 +273,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               { t: "Funds", rows: liabilities },
               { t: "Represented by", rows: assets },
             ].map(({ t, rows }) => (
-              <Reveal key={t} className="bg-white p-8">
+              <Reveal key={t} className="bg-white p-8 rounded-2xl">
                 <p className="eyebrow mb-6">{t}</p>
                 <table className="w-full text-[14px]">
                   <tbody>
@@ -302,7 +302,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       {/* Looking ahead (proposed) + CTA */}
       <section className="py-24 sm:py-32">
         <div className="container-x grid gap-10 lg:grid-cols-2">
-          <Reveal className="border border-dashed border-gold/60 bg-paper p-8 sm:p-10">
+          <Reveal className="border border-dashed border-gold/60 bg-paper p-8 sm:p-10 rounded-2xl">
             <p className="mb-4 inline-block bg-gold-soft px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-gold-ink uppercase">Proposed — subject to approval</p>
             <h3 className="text-3xl">AEC-DMET Cadet Support Programme</h3>
             <p className="mt-4 leading-relaxed">

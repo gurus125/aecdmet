@@ -43,7 +43,7 @@ export default async function CadetPage() {
               <Markdown source={c.details} />
             </Reveal>
           </div>
-          <CurtainReveal className="aspect-[4/3] shadow-lift">
+          <CurtainReveal className="aspect-[4/3] shadow-lift rounded-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img(c.image, 1200) || "/art/vessel-profile.svg"} alt={c.image ? "Mentorship session" : ""} className="h-full w-full object-cover" />
           </CurtainReveal>
@@ -60,7 +60,7 @@ export default async function CadetPage() {
           />
           <Stagger className="mt-14 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {programs.map((p, i) => (
-              <StaggerItem key={p.id} className="group relative h-full overflow-hidden bg-navy p-8 transition-colors duration-500 hover:bg-navy-soft sm:p-10">
+              <StaggerItem key={p.id} className="group relative h-full overflow-hidden bg-navy p-8 transition-colors duration-500 hover:bg-navy-soft sm:p-10 rounded-2xl">
                 <span className="absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-gold transition-transform duration-700 group-hover:scale-y-100" />
                 <p className="font-serif text-3xl text-gold">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-6 text-2xl text-white">{p.title}</h3>
@@ -89,7 +89,7 @@ export default async function CadetPage() {
             </div>
             <Stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
               {studentLines.map((l) => (
-                <StaggerItem key={l.label} className="border border-line bg-paper p-6">
+                <StaggerItem key={l.label} className="border border-line bg-paper p-6 rounded-2xl">
                   <p className="font-serif text-3xl text-navy">
                     <Counter value={inr(l.amount)} />
                   </p>
@@ -105,7 +105,7 @@ export default async function CadetPage() {
         <section className="py-6">
           <Stagger className="grid gap-2 px-2 sm:grid-cols-3">
             {images.slice(0, 3).map((p) => (
-              <StaggerItem key={p.id} className="img-zoom aspect-[4/3] overflow-hidden">
+              <StaggerItem key={p.id} className="img-zoom aspect-[4/3] overflow-hidden rounded-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img(p.image, 828)} alt={p.title} loading="lazy" className="h-full w-full object-cover" />
               </StaggerItem>
@@ -116,7 +116,7 @@ export default async function CadetPage() {
 
       <section className="py-24 sm:py-32">
         <div className="container-x">
-          <Reveal className="relative overflow-hidden bg-paper p-10 text-center sm:p-16">
+          <Reveal className="relative overflow-hidden bg-paper p-10 text-center sm:p-16 rounded-2xl">
             <p className="eyebrow mb-6 justify-center">Get Involved</p>
             <h2 className="mx-auto max-w-2xl text-4xl sm:text-5xl">Would you like to support present cadets?</h2>
             <p className="mx-auto mt-6 max-w-xl text-lg">Ex-cadets interested in mentoring, guidance or knowledge-sharing are welcome to contact the association.</p>

@@ -30,15 +30,15 @@ export type NewsView = {
 
 export function EventCard({ e, i = 0, large }: { e: EventView; i?: number; large?: boolean }) {
   return (
-    <Link href={`/events/${e.slug}`} className="group flex h-full flex-col bg-white shadow-[0_1px_0_rgb(16_42_67/0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift">
+    <Link href={`/events/${e.slug}`} className="group flex h-full flex-col bg-white shadow-[0_1px_0_rgb(16_42_67/0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift rounded-2xl">
       <div className={cn("img-zoom relative overflow-hidden bg-navy", large ? "aspect-[16/10] lg:aspect-auto lg:min-h-[320px] lg:flex-1" : "aspect-[3/2]")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img(e.cover, 828) || ART_CYCLE[i % ART_CYCLE.length]} alt={e.cover ? e.title : ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        <span className="absolute left-4 top-4 bg-navy/85 px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-gold uppercase backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-navy/80 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-gold-bright uppercase backdrop-blur">
           {eventCategoryLabel(e.category)}
         </span>
         {e.rsvpEnabled && (!e.rsvpDeadline || e.rsvpDeadline.getTime() + 86400000 > Date.now()) && (
-          <span className="absolute right-4 top-4 bg-gold px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-navy uppercase">Registration open</span>
+          <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-navy-ink uppercase">Registration open</span>
         )}
         {e.video && (
           <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-navy">
@@ -77,10 +77,10 @@ export function NewsCard({ n, i = 0, featured }: { n: NewsView; i?: number; feat
       href={`/news/${n.slug}`}
       className={cn("group grid h-full gap-6 transition-all duration-500", featured ? "md:grid-cols-2 md:items-center md:gap-12" : "content-start")}
     >
-      <div className="img-zoom relative aspect-[3/2] overflow-hidden bg-navy">
+      <div className="img-zoom relative aspect-[3/2] overflow-hidden bg-navy rounded-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img(n.image, 828) || ART_CYCLE[(i + 1) % ART_CYCLE.length]} alt={n.image ? n.title : ""} loading="lazy" className="h-full w-full object-cover" />
-        {featured && <span className="absolute left-4 top-4 bg-gold px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-navy uppercase">Featured</span>}
+        {featured && <span className="absolute left-4 top-4 rounded-full bg-gold px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-navy-ink uppercase">Featured</span>}
       </div>
       <div>
         <p className="flex flex-wrap items-center gap-3 text-[11px] font-semibold tracking-[0.16em] uppercase">
@@ -106,8 +106,8 @@ export type MemberView = { id: string; name: string; role: string; batch: string
 
 export function MemberCard({ m, compact }: { m: MemberView; compact?: boolean }) {
   return (
-    <article className="group relative h-full overflow-hidden bg-white">
-      <div className="relative aspect-[4/5] overflow-hidden bg-navy">
+    <article className="group relative h-full overflow-hidden rounded-2xl border border-line bg-white transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
+      <div className="relative aspect-[4/5] overflow-hidden bg-navy rounded-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={img(m.photo, 640) || "/art/portrait.svg"}

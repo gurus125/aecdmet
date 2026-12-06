@@ -5,7 +5,7 @@ export function EmptyState({ title, text, className, light }: { title: string; t
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-[2px] border border-dashed px-6 py-14 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 text-center",
         light ? "border-white/20 text-white/70" : "border-line bg-paper text-body",
         className,
       )}

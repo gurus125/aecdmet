@@ -72,7 +72,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
           {members.length ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {members.map((m) => (
-                <article key={m.id} className="flex gap-4 border border-line bg-white p-5 transition-shadow hover:shadow-lift">
+                <article key={m.id} className="flex gap-4 border border-line bg-white p-5 transition-shadow hover:shadow-lift rounded-2xl">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-navy text-white/40">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {m.photo ? <img src={img(m.photo, 384)} alt="" loading="lazy" className="h-full w-full object-cover" /> : <UserRound size={26} />}

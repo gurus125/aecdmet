@@ -82,7 +82,7 @@ export default async function MembershipPage() {
             {cats.length ? (
               <Stagger className="mt-10 space-y-4">
                 {cats.map((c) => (
-                  <StaggerItem key={c.id} className="group flex items-start justify-between gap-6 border border-line bg-white p-6 transition-all duration-500 hover:border-gold hover:shadow-lift">
+                  <StaggerItem key={c.id} className="group flex items-start justify-between gap-6 border border-line bg-white p-6 transition-all duration-500 hover:border-gold hover:shadow-lift rounded-2xl">
                     <div>
                       <p className="font-serif text-xl text-navy">{c.name}</p>
                       {c.description && <p className="mt-1.5 text-[15px]">{c.description}</p>}
@@ -156,7 +156,7 @@ export default async function MembershipPage() {
             </Reveal>
           </div>
           <Reveal delay={0.1} className="lg:col-span-8">
-            <div className="border border-line bg-paper p-6 sm:p-10">
+            <div className="border border-line bg-paper p-6 sm:p-10 rounded-2xl">
               {open ? (
                 <MembershipForm categories={cats.map((c) => c.name)} />
               ) : (

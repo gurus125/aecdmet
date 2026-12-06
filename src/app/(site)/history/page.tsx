@@ -41,7 +41,7 @@ export default async function HistoryPage() {
             <Markdown source={hs.extended} className="mt-5 text-[17px] text-body" />
           </Reveal>
           <Reveal delay={0.15} className="lg:col-span-4 lg:col-start-9">
-            <div className="relative overflow-hidden bg-navy p-10 text-white shadow-lift">
+            <div className="relative overflow-hidden bg-navy p-10 text-white shadow-lift rounded-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/art/gauge.svg" alt="" aria-hidden className="absolute -bottom-16 -right-16 w-64 animate-[spin_90s_linear_infinite] opacity-25" />
               <p className="eyebrow eyebrow-light">DMET Day</p>

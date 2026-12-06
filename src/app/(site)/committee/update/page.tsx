@@ -21,11 +21,11 @@ export default async function CommitteeUpdate({ searchParams }: { searchParams: 
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-3xl px-5">
           {valid ? (
-            <div className="border border-line bg-paper p-6 sm:p-10">
+            <div className="border border-line bg-paper p-6 sm:p-10 rounded-2xl">
               <CommitteeProfileForm formKey={key!} designations={DESIGNATIONS} />
             </div>
           ) : (
-            <div className="border border-line bg-paper p-10 text-center">
+            <div className="border border-line bg-paper p-10 text-center rounded-2xl">
               <p className="font-serif text-2xl text-navy">This link is not active</p>
               <p className="mt-3">The form may have been closed, or the link changed. Please ask the association&apos;s Secretary for the current link.</p>
             </div>

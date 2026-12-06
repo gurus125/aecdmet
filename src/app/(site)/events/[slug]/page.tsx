@@ -66,7 +66,7 @@ export default async function EventPage({ params }: P) {
         <div className="container-x grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-8">
             {e.cover && (
-              <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift">
+              <CurtainReveal className="mb-12 aspect-[3/2] shadow-lift rounded-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img(e.cover, 1200)} alt={e.title} className="h-full w-full object-cover" />
               </CurtainReveal>
@@ -116,7 +116,7 @@ export default async function EventPage({ params }: P) {
               </Link>
             </Reveal>
             {e.rsvpEnabled && (
-              <Reveal delay={0.15} id="register" className="mt-6 scroll-mt-28 border border-gold/50 bg-white p-8">
+              <Reveal delay={0.15} id="register" className="mt-6 scroll-mt-28 border border-gold/50 bg-white p-8 rounded-2xl">
                 <p className="eyebrow mb-2">Registration</p>
                 <h2 className="text-2xl">Register to attend</h2>
                 {e.rsvpDeadline && <p className="mt-1 text-sm text-muted">Closes {formatDate(e.rsvpDeadline)}</p>}

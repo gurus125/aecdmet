@@ -32,7 +32,7 @@ export default async function AboutPage() {
               <Markdown source={a.associationHistory} />
             </Reveal>
           </div>
-          <CurtainReveal className="aspect-[4/5] shadow-lift">
+          <CurtainReveal className="aspect-[4/5] shadow-lift rounded-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img(a.aboutImage, 828) || "/art/portrait.svg"} alt={a.aboutImage ? "Association gathering" : ""} className="h-full w-full object-cover" />
           </CurtainReveal>
@@ -48,11 +48,11 @@ export default async function AboutPage() {
             ]
               .filter((x) => x.v)
               .map(({ t, v, I }) => (
-                <StaggerItem key={t} className="group relative overflow-hidden bg-white p-10 shadow-[0_1px_0_rgb(16_42_67/0.06)] transition-shadow duration-500 hover:shadow-lift sm:p-14">
+                <StaggerItem key={t} className="group relative overflow-hidden bg-white p-10 shadow-[0_1px_0_rgb(16_42_67/0.06)] transition-shadow duration-500 hover:shadow-lift sm:p-14 rounded-2xl">
                   <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gold transition-transform duration-700 group-hover:scale-x-100" />
                   <I className="text-gold" size={34} strokeWidth={1.2} />
                   <p className="eyebrow mt-8">{t}</p>
-                  <p className="mt-5 whitespace-pre-line font-serif text-2xl leading-relaxed text-navy">{v}</p>
+                  <p className="mt-5 whitespace-pre-line font-quote text-2xl leading-relaxed text-ink">{v}</p>
                 </StaggerItem>
               ))}
           </Stagger>
@@ -107,7 +107,7 @@ export default async function AboutPage() {
               ["1995", "MERI", "The Kolkata institute becomes MERI"],
               ["2008", "IMU Kolkata", "Part of Indian Maritime University — today the IMU Kolkata Campus"],
             ].map(([y, t, d]) => (
-              <StaggerItem key={y} className="group bg-white p-10 transition-colors duration-500 hover:bg-navy">
+              <StaggerItem key={y} className="group bg-white p-10 transition-colors duration-500 hover:bg-navy rounded-2xl">
                 <p className="font-serif text-5xl text-gold">{y}</p>
                 <p className="mt-6 font-serif text-2xl text-navy transition-colors group-hover:text-white">{t}</p>
                 <p className="mt-3 text-[15px] leading-relaxed transition-colors group-hover:text-white/70">{d}</p>

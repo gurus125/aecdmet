@@ -1,27 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #102a43;
-  --color-navy-deep: #0b1e31;
-  --color-navy-ink: #081726;
-  --color-navy-soft: #1b4266;
-  --color-ink: #182b3a;
-  --color-body: #3e5060;
-  --color-muted: #6b7c8c;
-  --color-gold: #c6a15b;
-  --color-gold-ink: #85642a;
-  --color-gold-soft: #ece2cc;
-  --color-paper: #f7f8fa;
-  --color-mist: #edf0f5;
-  --color-line: #dfe4ea;
+  /* Deep-navy "night sea" palette with gold accents */
+  --color-navy: #0d1733;
+  --color-navy-deep: #091127;
+  --color-navy-ink: #050a1a;
+  --color-navy-soft: #1a2750;
+  --color-ink: #0f172a;
+  --color-body: #475569;
+  --color-muted: #64748b;
+  --color-gold: #d4a94f;
+  --color-gold-bright: #f3d892;
+  --color-gold-ink: #8a6420;
+  --color-gold-soft: #f5ead2;
+  --color-glow: #5eead4;
+  --color-paper: #f6f7fb;
+  --color-mist: #eef1f8;
+  --color-line: #e2e6f0;
   --color-danger: #a33a32;
   --color-success: #2f6b4f;
 
   --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  /* Display face: bold, tightly-tracked sans. (Class name kept as font-serif so every page switches at once.) */
+  --font-serif: var(--font-inter), "Inter", system-ui, sans-serif;
+  /* Elegant serif kept only for quotations */
+  --font-quote: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-lift: 0 2px 4px rgb(16 42 67 / 0.06), 0 28px 60px -28px rgb(16 42 67 / 0.4);
+  --shadow-lift: 0 1px 2px rgb(13 23 51 / 0.05), 0 24px 60px -24px rgb(13 23 51 / 0.35);
+  --shadow-glow: 0 0 0 1px rgb(212 169 79 / 0.35), 0 18px 50px -12px rgb(212 169 79 / 0.45);
 
   --animate-drift: drift 60s linear infinite;
   --animate-bob: bob 7s ease-in-out infinite;
@@ -29,6 +36,11 @@
   --animate-kenburns: kenburns 30s ease-in-out infinite alternate;
   --animate-marquee: marquee 40s linear infinite;
   --animate-scroll-hint: scrollhint 2.2s ease-in-out infinite;
+  --animate-spin-slow: spin 60s linear infinite;
+  --animate-spin-rev: spinrev 90s linear infinite;
+  --animate-pulse-glow: pulseglow 3.2s ease-in-out infinite;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
 
   @keyframes drift {
     from { transform: translateX(0); }
@@ -50,6 +62,21 @@
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
+  @keyframes spinrev {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes pulseglow {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(212 169 79 / 0.45), 0 0 60px 10px rgb(212 169 79 / 0.18); }
+    50% { box-shadow: 0 0 0 14px rgb(212 169 79 / 0), 0 0 90px 20px rgb(212 169 79 / 0.28); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
   @keyframes scrollhint {
     0% { transform: translateY(0); opacity: 0; }
     30% { opacity: 1; }
@@ -66,9 +93,21 @@
     @apply bg-white font-sans text-body;
   }
   h1, h2, h3, h4 {
-    @apply font-serif text-navy;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    @apply font-serif text-ink;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  h3, h4 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  /* Emphasised words in headings get the gold gradient instead of italics */
+  h1 em, h2 em {
+    font-style: normal;
+    background: linear-gradient(100deg, var(--color-gold) 0%, var(--color-gold-bright) 55%, var(--color-gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   ::selection {
     background: var(--color-gold-soft);
@@ -84,26 +123,23 @@
   .container-x {
     @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10;
   }
+  /* Small pill label with a glowing dot */
   .eyebrow {
-    @apply flex items-center gap-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-gold-ink;
+    @apply inline-flex w-fit items-center gap-2 rounded-full border border-gold/35 bg-gold-soft/50 px-3 py-1 text-[10.5px] font-semibold tracking-[0.18em] uppercase text-gold-ink;
   }
   .eyebrow::before {
     content: "";
-    @apply block h-px w-8 bg-gold;
+    @apply block h-1.5 w-1.5 shrink-0 rounded-full bg-gold;
+    box-shadow: 0 0 8px 2px rgb(212 169 79 / 0.6);
   }
   .eyebrow-light {
-    @apply text-gold;
+    @apply border-white/15 bg-white/5 text-gold-bright;
   }
   .divider-diamond {
-    @apply mt-5 flex items-center gap-2;
-  }
-  .divider-diamond::before,
-  .divider-diamond::after {
-    content: "";
-    @apply block h-px w-6 bg-gold;
+    @apply mt-5 hidden;
   }
   .btn {
-    @apply relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-[2px] px-6 py-3.5 text-[12px] font-semibold tracking-[0.16em] uppercase transition-all duration-300;
+    @apply relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-xl px-6 py-3.5 text-[14px] font-semibold tracking-[-0.005em] transition-all duration-300;
   }
   .btn svg {
     @apply transition-transform duration-300;
@@ -112,19 +148,46 @@
     transform: translateX(3px);
   }
   .btn-gold {
-    @apply bg-gold text-navy hover:bg-[#d4b26f] hover:shadow-[0_12px_30px_-12px_rgb(198_161_91/0.7)];
+    @apply text-navy-ink hover:-translate-y-0.5;
+    background: linear-gradient(135deg, var(--color-gold-bright) 0%, var(--color-gold) 60%, #b98d36 100%);
+    box-shadow: 0 10px 30px -10px rgb(212 169 79 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  }
+  .btn-gold:hover {
+    box-shadow: 0 16px 40px -10px rgb(212 169 79 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.5);
   }
   .btn-navy {
-    @apply bg-navy text-white hover:bg-navy-soft;
+    @apply bg-navy text-white shadow-[0_10px_30px_-12px_rgb(13_23_51/0.6)] hover:-translate-y-0.5 hover:bg-navy-soft;
   }
   .btn-ghost-light {
-    @apply border border-white/30 text-white hover:border-gold hover:text-gold;
+    @apply border border-white/15 bg-white/5 text-white backdrop-blur hover:border-gold/60 hover:bg-white/10;
   }
   .btn-ghost {
-    @apply border border-navy/25 text-navy hover:border-navy hover:bg-navy hover:text-white;
+    @apply border border-ink/15 bg-white text-ink hover:border-ink/40 hover:-translate-y-0.5;
+  }
+  /* Gold gradient text */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-gold) 0%, var(--color-gold-bright) 55%, var(--color-gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Glass card on dark backgrounds */
+  .glass {
+    @apply rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm;
+  }
+  /* Faint grid on light sections */
+  .grid-faint {
+    background-image:
+      linear-gradient(rgb(13 23 51 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(13 23 51 / 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .font-quote {
+    font-family: var(--font-quote);
+    letter-spacing: 0;
   }
   .link-arrow {
-    @apply inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.16em] uppercase text-navy transition-colors hover:text-gold-ink;
+    @apply inline-flex items-center gap-2 text-[14px] font-semibold text-ink transition-colors hover:text-gold-ink;
   }
   .link-arrow svg {
     @apply transition-transform duration-300;
@@ -139,13 +202,16 @@
     @apply float-left mr-3 mt-1 font-serif text-6xl leading-[0.8] text-navy;
   }
   .grid-lines {
+    background-color: var(--color-navy);
     background-image:
-      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
+      radial-gradient(ellipse 70% 55% at 85% 10%, rgb(212 169 79 / 0.12), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 100%, rgb(94 234 212 / 0.07), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: auto, auto, 48px 48px, 48px 48px;
   }
   .field {
-    @apply w-full rounded-[2px] border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink transition outline-none placeholder:text-muted/60 focus:border-navy focus:ring-2 focus:ring-gold/30;
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink transition outline-none placeholder:text-muted/60 focus:border-gold focus:ring-4 focus:ring-gold/15;
   }
   .label {
     @apply mb-1.5 block text-[13px] font-medium text-ink;
@@ -175,6 +241,10 @@
   to { transform: translateX(-50%); }
 }
 
+/* Display numbers/titles that use the font-serif class get display weight */
+.font-serif { font-weight: 700; letter-spacing: -0.03em; }
+.font-serif.italic, .italic.font-serif { font-family: var(--font-quote); font-weight: 400; letter-spacing: 0; }
+
 /* Rich text written in the admin panel */
 .rich > * + * { margin-top: 1.1em; }
 .rich h2 { font-family: var(--font-serif); font-size: 1.8em; line-height: 1.2; color: var(--color-navy); margin-top: 1.6em; }
@@ -186,11 +256,11 @@
 .rich strong { color: var(--color-navy); font-weight: 600; }
 .rich ul { list-style: none; padding-left: 0; }
 .rich ul li { position: relative; padding-left: 1.4em; margin-top: 0.45em; }
-.rich ul li::before { content: ""; position: absolute; left: 0.2em; top: 0.7em; width: 6px; height: 6px; background: var(--color-gold); transform: rotate(45deg); }
+.rich ul li::before { content: ""; position: absolute; left: 0.2em; top: 0.65em; width: 7px; height: 7px; border-radius: 9999px; background: var(--color-gold); box-shadow: 0 0 6px rgb(212 169 79 / 0.6); }
 .rich ol { list-style: decimal; padding-left: 1.4em; }
 .rich ol li { margin-top: 0.45em; padding-left: 0.2em; }
 .rich ol li::marker { color: var(--color-gold-ink); font-family: var(--font-serif); }
-.rich blockquote { border-left: 2px solid var(--color-gold); padding-left: 1.2em; font-family: var(--font-serif); font-style: italic; font-size: 1.15em; color: var(--color-navy); }
+.rich blockquote { border-left: 2px solid var(--color-gold); padding-left: 1.2em; font-family: var(--font-quote); font-style: italic; font-size: 1.15em; color: var(--color-navy); }
 .rich img { width: 100%; height: auto; margin: 1.6em 0; }
 .rich hr { border: 0; height: 1px; background: var(--color-line); margin: 2em 0; }
 .rich table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
@@ -204,3 +274,12 @@
   --series-3: #00b894;
   --series-4: #f2a600;
 }
+
+/* Keyframes referenced from arbitrary animate-[…] values (defined globally so they are always emitted) */
+@keyframes spinrev { to { transform: rotate(-360deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes pulseglow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(212 169 79 / 0.45), 0 0 60px 10px rgb(212 169 79 / 0.18); }
+  50% { box-shadow: 0 0 0 14px rgb(212 169 79 / 0), 0 0 90px 20px rgb(212 169 79 / 0.28); }
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

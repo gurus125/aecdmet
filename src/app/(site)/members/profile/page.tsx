@@ -28,7 +28,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-12">
           <aside className="lg:col-span-4">
-            <div className="border border-line bg-paper p-8">
+            <div className="border border-line bg-paper p-8 rounded-2xl">
               <p className="font-serif text-2xl text-navy">{m.fullName}</p>
               <dl className="mt-6 space-y-3 text-[15px]">
                 {facts
@@ -42,7 +42,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
               </dl>
               <p className="mt-6 text-xs text-muted">To change your name, designation, membership or email, please contact the association.</p>
             </div>
-            <div className="mt-6 border border-line p-8">
+            <div className="mt-6 border border-line p-8 rounded-2xl">
               <p className="eyebrow mb-5">Password</p>
               <MemberPasswordForm />
             </div>

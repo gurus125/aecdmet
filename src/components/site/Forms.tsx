@@ -201,7 +201,7 @@ export function NewsletterForm({ dark = true }: { dark?: boolean }) {
   return (
     <form action={action} onSubmit={submitWith(action)} className="relative" noValidate>
       <Honeypot />
-      <div className={cn("flex overflow-hidden rounded-[2px] border", dark ? "border-white/20" : "border-line")}>
+      <div className={cn("flex overflow-hidden rounded-xl border", dark ? "border-white/20" : "border-line")}>
         <label htmlFor="nl-email" className="sr-only">
           Email address
         </label>
