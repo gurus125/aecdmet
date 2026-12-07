@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Stagger, StaggerItem } from "@/components/site/Motion";
@@ -53,6 +55,17 @@ export default async function CommitteePage() {
           </div>
         </section>
       )}
+      <section className="bg-white pb-20">
+        <div className="container-x">
+          <Link href="/governance" className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-paper p-6 transition-colors hover:border-gold/50">
+            <span>
+              <span className="block text-lg font-bold text-ink">Governance & AGM</span>
+              <span className="text-[15px]">How the association is governed — roles, the Annual General Meeting, minutes and elections.</span>
+            </span>
+            <ArrowRight size={18} className="text-gold-ink transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </section>
       <CTA />
     </>
   );

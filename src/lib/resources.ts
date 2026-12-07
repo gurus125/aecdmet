@@ -15,7 +15,8 @@ export type Resource = {
     | "faq"
     | "cadetProgram"
     | "member"
-    | "financialYear";
+    | "financialYear"
+    | "meeting";
   label: string;
   singular: string;
   description: string;
@@ -444,6 +445,46 @@ RESOURCES.push({
   ],
   orderBy: [{ order: "asc" }, { createdAt: "desc" }],
   publicPath: () => "/finance",
+});
+
+RESOURCES.push({
+  key: "meetings",
+  model: "meeting",
+  label: "AGM & meetings",
+  singular: "Meeting",
+  description: "Annual General Meetings and other general meetings — notice, agenda, minutes, resolutions and reports — shown on the Governance & AGM page.",
+  fields: [
+    { name: "title", label: "Title (e.g. Annual General Meeting 2026)", type: "text", required: true, wide: true },
+    {
+      name: "kind",
+      label: "Type",
+      type: "select",
+      options: [
+        { value: "agm", label: "Annual General Meeting" },
+        { value: "egm", label: "Extraordinary General Meeting" },
+        { value: "other", label: "Other general meeting" },
+      ],
+      default: "agm",
+    },
+    { name: "date", label: "Date", type: "date" },
+    { name: "time", label: "Time (e.g. 11:00 AM)", type: "text" },
+    { name: "venue", label: "Venue (or online link description)", type: "text", wide: true },
+    { name: "agenda", label: "Agenda", type: "richtext", wide: true, help: "One item per line as a numbered list works well." },
+    { name: "noticeFile", label: "Meeting notice (PDF)", type: "file", wide: true },
+    { name: "eventId", label: "Registration: link to an event with online registration (optional)", type: "select", optionsFrom: "events" },
+    { name: "minutesFile", label: "Approved minutes (PDF)", type: "file", wide: true, section: "After the meeting", help: "Upload only approved minutes, with sensitive material removed." },
+    { name: "resolutions", label: "Resolutions passed (summary)", type: "richtext", wide: true },
+    { name: "reportFile", label: "Annual activity report (PDF)", type: "file", wide: true },
+    { name: "membersOnly", label: "Show the documents only to signed-in members", type: "checkbox" },
+    PUBLISHED,
+  ],
+  columns: [
+    { name: "title", label: "Meeting" },
+    { name: "date", label: "Date" },
+    { name: "published", label: "Published" },
+  ],
+  orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+  publicPath: () => "/governance",
 });
 
 export function getResource(key: string) {

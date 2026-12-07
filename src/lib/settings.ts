@@ -203,6 +203,64 @@ SETTINGS_GROUPS.push({
   ],
 });
 
+SETTINGS_GROUPS.push({
+  key: "governance",
+  label: "Governance & AGM",
+  description: "Text for the Governance & AGM page. Meetings and their documents are managed under AGM & meetings.",
+  fields: [
+    {
+      name: "intro",
+      label: "Introduction",
+      type: "textarea",
+      default:
+        "Strong governance is central to trust. The association is run by its elected office-bearers and Executive Committee, accountable to its members through the Annual General Meeting and an independent annual audit — as provided by its constitution.",
+    },
+    {
+      name: "registration",
+      label: "Legal status",
+      type: "text",
+      default: "A society registered under the West Bengal Societies Registration Act, 1961.",
+    },
+    { name: "constitutionFile", label: "Constitution / bye-laws (PDF, publish only if authorised)", type: "file", default: "" },
+    {
+      name: "roles",
+      label: "Roles & responsibilities — one per line: Role | Responsibility",
+      type: "textarea",
+      default: [
+        "President | Provides leadership, chairs meetings and represents the association as authorised.",
+        "Vice President | Supports the President and undertakes delegated responsibilities.",
+        "Secretary | Coordinates administration, notices, records, correspondence and meeting minutes.",
+        "Joint Secretary | Assists the Secretary and coordinates assigned workstreams.",
+        "Treasurer | Maintains financial records, budgets, statements and reporting processes.",
+        "Executive Committee | Oversees programmes, decisions and implementation as provided by the constitution.",
+        "Advisory group | Provides non-binding expertise and guidance, where established.",
+        "Batch / regional representatives | Support communication and engagement within approved groups, where established.",
+      ].join("\n"),
+    },
+    {
+      name: "elections",
+      label: "Elections & nominations",
+      type: "richtext",
+      default:
+        "Office-bearers and Executive Committee members are elected as provided by the association's constitution. When an election is due, the notice, timetable and nomination procedure are published on this page and sent to members.",
+    },
+    {
+      name: "questions",
+      label: "Member questions & submissions",
+      type: "richtext",
+      default:
+        "Members may send questions or formal submissions for the Annual General Meeting to the Secretary in advance, using the [contact form](/contact) or the association's official email. Please include your name, batch and membership number.",
+    },
+    {
+      name: "note",
+      label: "Governance note",
+      type: "textarea",
+      default:
+        "This website does not create any powers or voting rights. Decisions are taken as provided by the association's constitution; online voting, polls or electronic approvals will be introduced only after constitutional and legal review and approval of a secure process.",
+    },
+  ],
+});
+
 export type Settings = Record<string, Record<string, string>>;
 
 export const getSettings = cache(async (): Promise<Settings> => {

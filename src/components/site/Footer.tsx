@@ -14,6 +14,7 @@ const LINKS = [
   ["/events", "Events"],
   ["/cadet-support", "Cadet Support"],
   ["/finance", "Finance"],
+  ["/governance", "Governance & AGM"],
   ["/blogs", "Blogs"],
   ["/contact", "Contact"],
   ["/members", "Member Login"],

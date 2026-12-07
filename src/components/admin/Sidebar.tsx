@@ -31,6 +31,7 @@ import {
   BellRing,
   Landmark,
   UserCheck,
+  Gavel,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ const GROUPS = [
       { href: "/admin/registrations", label: "Event registrations", I: ClipboardList },
       { href: "/admin/payments", label: "Payments", I: IndianRupee },
       { href: "/admin/finance", label: "Finance & audit", I: Landmark },
+      { href: "/admin/meetings", label: "AGM & meetings", I: Gavel },
     ],
   },
   {
@@ -84,6 +86,7 @@ const GROUPS = [
       { href: "/admin/settings/cadet", label: "Cadet support", I: Settings },
       { href: "/admin/settings/contact", label: "Contact & social", I: Settings },
       { href: "/admin/settings/notifications", label: "Email & notifications", I: BellRing },
+      { href: "/admin/settings/governance", label: "Governance page", I: Settings },
       { href: "/admin/account", label: "Admins & password", I: UserCog },
     ],
   },

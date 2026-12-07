@@ -358,3 +358,25 @@ model CommitteeSubmission {
   memberId      String?
   createdAt     DateTime @default(now())
 }
+
+/// AGMs / general meetings and their documents (Governance & AGM page).
+model Meeting {
+  id          String    @id @default(cuid())
+  title       String
+  /// agm, egm, other
+  kind        String    @default("agm")
+  date        DateTime?
+  time        String    @default("")
+  venue       String    @default("")
+  agenda      String    @default("")
+  noticeFile  String    @default("")
+  minutesFile String    @default("")
+  resolutions String    @default("")
+  reportFile  String    @default("")
+  /// Optional event used for "Register to attend"
+  eventId     String?
+  /// Documents (notice/minutes/report) linked only for signed-in members
+  membersOnly Boolean   @default(false)
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}

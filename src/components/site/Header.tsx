@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
     children: [
       { href: "/about", label: "About AEC-DMET", desc: "Who we are, our purpose and community" },
       { href: "/history", label: "History of DMET", desc: "From 1949 to IMU Kolkata Campus" },
+      { href: "/governance", label: "Governance & AGM", desc: "Roles, AGM, minutes and elections" },
       { href: "/finance", label: "Finance & Transparency", desc: "Audited accounts and how funds help cadets" },
     ],
   },
