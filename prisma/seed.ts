@@ -5,6 +5,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { CONTENT_MARKER, FAQS, SETTINGS_CONTENT } from "./content";
 
 const prisma = new PrismaClient();
 
@@ -55,6 +56,24 @@ async function main() {
       data: { email: "admin@example.com", name: "Administrator", passwordHash: await bcrypt.hash("change-this-password", 12) },
     });
     console.log("✓ local admin created: admin@example.com / change-this-password");
+  }
+
+  // Website copy from the strategy blueprint — applied once, only to blank fields, never overwriting admin edits
+  if (!(await prisma.setting.findUnique({ where: { key: CONTENT_MARKER } }))) {
+    let filled = 0;
+    for (const [key, value] of Object.entries(SETTINGS_CONTENT)) {
+      const cur = await prisma.setting.findUnique({ where: { key } });
+      if (cur && cur.value.trim()) continue;
+      await prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
+      filled++;
+    }
+    let faqs = 0;
+    if ((await prisma.faq.count()) === 0) {
+      await prisma.faq.createMany({ data: FAQS.map((f, i) => ({ ...f, order: i * 10 })) });
+      faqs = FAQS.length;
+    }
+    await prisma.setting.create({ data: { key: CONTENT_MARKER, value: new Date().toISOString() } });
+    console.log(`✓ blueprint content: ${filled} empty fields filled, ${faqs} FAQs added`);
   }
 
   // Audited accounts, FY 2025–26 — figures transcribed from the Independent Auditors' Report by
