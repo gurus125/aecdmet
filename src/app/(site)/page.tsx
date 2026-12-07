@@ -56,7 +56,8 @@ export default async function HomePage() {
     prisma.financialYear.findFirst({ where: { published: true }, orderBy: [{ order: "asc" }, { periodEnd: "desc" }] }).catch(() => null),
   ]);
   const h = s.home;
-  const leaders = (committee.some((c) => c.showOnHome) ? committee.filter((c) => c.showOnHome) : committee.filter((c) => c.group === "office")).slice(0, 4);
+  // Every office-bearer, plus anyone explicitly ticked "Show on home page" (in committee order)
+  const leaders = committee.filter((c) => c.group === "office" || c.showOnHome).slice(0, 8);
   const homeEvents = [...events.filter((e) => e.featured), ...events.filter((e) => !e.featured)].slice(0, 3);
   const photos = gallery.filter((g) => g.type === "image");
   const since = new Date().getFullYear() - 1949;

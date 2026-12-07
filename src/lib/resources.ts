@@ -272,7 +272,12 @@ export const RESOURCES: Resource[] = [
       { name: "bio", label: "Short biography", type: "textarea", wide: true },
       { name: "email", label: "Email (optional)", type: "text" },
       { name: "linkedin", label: "LinkedIn URL (optional)", type: "url" },
-      { name: "showOnHome", label: "Show on home page", type: "checkbox" },
+      {
+        name: "showOnHome",
+        label: "Also show on the home page",
+        type: "checkbox",
+        help: "Office-bearers always appear on the home page. Tick this to show an Executive Committee member there too.",
+      },
       ORDER,
       PUBLISHED,
     ],
