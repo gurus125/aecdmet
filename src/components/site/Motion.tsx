@@ -112,3 +112,42 @@ export function CurtainReveal({ children, className, delay = 0 }: { children: Re
     </div>
   );
 }
+
+/* ---------- Staged reveal: children animate one after another when scrolled into view ---------- */
+
+const groupVariants: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.02 } },
+};
+const fadeVariants: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+};
+const maskVariants: Variants = {
+  hidden: { y: "105%" },
+  show: { y: "0%", transition: { duration: 1, ease: EASE } },
+};
+
+export function RevealGroup({ children, className }: { children: React.ReactNode; className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div className={className} variants={groupVariants} initial={reduce ? false : "hidden"} whileInView="show" viewport={{ once: true, margin: "0px 0px -60px 0px" }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/** A child of RevealGroup: "fade" rises in; "mask" slides up from behind an invisible edge (for headings). */
+export function RevealItem({ children, className, kind = "fade" }: { children: React.ReactNode; className?: string; kind?: "fade" | "mask" }) {
+  if (kind === "mask")
+    return (
+      <div className={`-mb-2 overflow-hidden pb-2 ${className ?? ""}`}>
+        <motion.div variants={maskVariants}>{children}</motion.div>
+      </div>
+    );
+  return (
+    <motion.div className={className} variants={fadeVariants}>
+      {children}
+    </motion.div>
+  );
+}

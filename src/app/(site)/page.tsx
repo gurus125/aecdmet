@@ -87,6 +87,7 @@ export default async function HomePage() {
           { value: h.fact2Value, label: h.fact2Label },
           { value: h.fact3Value, label: h.fact3Label },
         ].filter((f) => f.value)}
+        dmetDay={s.general.dmetDay}
       />
       <Marquee words={["AEC-DMET", "Connect", "Support", "Advance", "Celebrate", "Since 1949", "DMET · MERI · IMU Kolkata"]} />
 
@@ -110,7 +111,7 @@ export default async function HomePage() {
             {cards.map((c) => (
               <StaggerItem
                 key={c.l}
-                className={`group relative h-full overflow-hidden rounded-3xl border p-8 transition-all duration-500 hover:-translate-y-1 ${
+                className={`spotlight group relative h-full overflow-hidden rounded-3xl border p-8 transition-all duration-500 hover:-translate-y-1 ${
                   c.dark ? "border-navy bg-navy text-white shadow-[0_30px_60px_-30px_rgb(13_23_51/0.7)]" : "border-line bg-white shadow-lift"
                 }`}
               >
@@ -200,7 +201,7 @@ export default async function HomePage() {
                 .map(({ t, v, I, dark }) => (
                   <StaggerItem
                     key={t}
-                    className={`group relative h-full overflow-hidden rounded-3xl border p-8 transition-all duration-500 hover:-translate-y-1 sm:p-10 ${
+                    className={`spotlight group relative h-full overflow-hidden rounded-3xl border p-8 transition-all duration-500 hover:-translate-y-1 sm:p-10 ${
                       dark ? "border-navy bg-navy text-white shadow-[0_30px_60px_-30px_rgb(13_23_51/0.7)]" : "border-line bg-white shadow-lift"
                     }`}
                   >
@@ -270,7 +271,7 @@ export default async function HomePage() {
                 const c = PILLAR_COPY[p.key];
                 return (
                   <StaggerItem key={p.key}>
-                    <Link href={c.href} className="glass group flex items-start gap-5 p-6 transition-all duration-500 hover:border-gold/40 hover:bg-white/[0.07]">
+                    <Link href={c.href} className="spotlight glass group flex items-start gap-5 p-6 transition-all duration-500 hover:border-gold/40 hover:bg-white/[0.07]">
                       <span className="text-xs font-semibold text-white/30">0{i + 1}</span>
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold-bright">
                         <p.I size={20} />
@@ -321,7 +322,7 @@ export default async function HomePage() {
           />
           <Stagger className="relative mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {milestones.map((m) => (
-              <StaggerItem key={m.id} className="group h-full rounded-2xl border border-line bg-white p-6 shadow-lift transition-all duration-500 hover:-translate-y-1 hover:border-gold/50">
+              <StaggerItem key={m.id} className="spotlight group h-full rounded-2xl border border-line bg-white p-6 shadow-lift transition-all duration-500 hover:-translate-y-1 hover:border-gold/50">
                 <p className="text-4xl font-extrabold tracking-tighter text-gradient">{m.year}</p>
                 <h3 className="mt-4 text-lg">{m.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed">{m.summary}</p>

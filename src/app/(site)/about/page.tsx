@@ -6,6 +6,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import { CTA } from "@/components/site/CTA";
+import { SectionNav } from "@/components/site/SectionNav";
 import { EVENT_CATEGORIES } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { lines } from "@/lib/utils";
@@ -21,8 +22,16 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero eyebrow="About Us" title="About AEC-DMET" subtitle={a.intro1} crumbs={[{ label: "About Us" }]} art="/art/body-plan.svg" />
+      <SectionNav
+        items={[
+          { id: "who-we-are", label: "Who we are" },
+          ...(a.vision || a.mission ? [{ id: "vision-mission", label: "Vision & mission" }] : []),
+          ...(objectives.length ? [{ id: "objectives", label: "Objectives" }] : []),
+          { id: "institution", label: "Our institution" },
+        ]}
+      />
 
-      <section className="overflow-hidden py-24 sm:py-32">
+      <section id="who-we-are" className="scroll-mt-36 overflow-hidden py-24 sm:py-32">
         <div className="container-x grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
           <div>
             <SectionHeading eyebrow="Who We Are" title="A community shaped by a shared institution" />
@@ -40,7 +49,7 @@ export default async function AboutPage() {
       </section>
 
       {(a.vision || a.mission) && (
-        <section className="bg-paper py-24 sm:py-32">
+        <section id="vision-mission" className="scroll-mt-36 bg-paper py-24 sm:py-32">
           <Stagger className="container-x grid gap-6 md:grid-cols-2">
             {[
               { t: "Vision", v: a.vision, I: Eye },
@@ -60,7 +69,7 @@ export default async function AboutPage() {
       )}
 
       {objectives.length > 0 && (
-        <section className="py-24 sm:py-32">
+        <section id="objectives" className="scroll-mt-36 py-24 sm:py-32">
           <div className="container-x">
             <SectionHeading eyebrow="Objectives" title="What the association sets out to do" />
             <Stagger className="mt-14 grid gap-x-10 md:grid-cols-2">
@@ -98,7 +107,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="py-24 sm:py-32">
+      <section id="institution" className="scroll-mt-36 py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading eyebrow="Our Institution" title="Relationship with DMET, MERI and IMU Kolkata" />
           <Stagger className="mt-14 grid gap-px bg-line md:grid-cols-3">

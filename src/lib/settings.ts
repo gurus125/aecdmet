@@ -31,6 +31,15 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
       },
       { name: "dmetDay", label: "DMET Day", type: "text", default: "14 December" },
       { name: "logo", label: "Logo (optional — replaces the text wordmark)", type: "image", default: "" },
+      {
+        name: "announcement",
+        label: "Announcement bar — text (leave blank to hide)",
+        type: "text",
+        default: "",
+        help: "Shown in a gold strip at the top of every page, e.g. “DMET Day 2026 on 14 December — registrations open”. Visitors can dismiss it; changing the text shows it again.",
+      },
+      { name: "announcementLink", label: "Announcement bar — link (optional, e.g. /events or https://…)", type: "text", default: "" },
+      { name: "announcementLabel", label: "Announcement bar — link text", type: "text", default: "Learn more" },
     ],
   },
   {

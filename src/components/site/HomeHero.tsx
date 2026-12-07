@@ -9,6 +9,7 @@ import { videoEmbedUrl } from "@/lib/utils";
 import { Orbit } from "./Orbit";
 import { Particles } from "./Ambient";
 import { RotatingWord } from "./RotatingWord";
+import { DmetDayCountdown } from "./Countdown";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -20,9 +21,10 @@ type Props = {
   video?: string;
   image?: string;
   facts: { value: string; label: string }[];
+  dmetDay?: string;
 };
 
-export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, facts }: Props) {
+export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, facts, dmetDay }: Props) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -72,6 +74,7 @@ export function HomeHero({ eyebrow, title1, title2, subtitle, video, image, fact
               <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-navy-ink">Since 1949</span>
               {since} years of DMET legacy
             </span>
+            {dmetDay && <DmetDayCountdown dayMonth={dmetDay} />}
           </motion.div>
 
           <h1 className="mt-8 text-[44px] leading-[0.98] text-white sm:text-[68px] lg:text-[80px]">

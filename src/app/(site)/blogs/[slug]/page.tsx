@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { CurtainReveal, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
-import { NewsCard } from "@/components/site/Cards";
+import { NewsCard, readingTime } from "@/components/site/Cards";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { newsCategoryLabel } from "@/lib/categories";
 import { prisma } from "@/lib/db";
@@ -32,7 +32,7 @@ export default async function BlogPost({ params }: P) {
       <PageHero
         eyebrow={newsCategoryLabel(n.category)}
         title={n.title}
-        subtitle={[n.author && `By ${n.author}`, n.date && formatDate(n.date)].filter(Boolean).join(" · ") || undefined}
+        subtitle={[n.author && `By ${n.author}`, n.date && formatDate(n.date), readingTime(n.body) && `${readingTime(n.body)} min read`].filter(Boolean).join(" · ") || undefined}
         crumbs={[{ href: "/blogs", label: "Blogs" }, { label: "Post" }]}
         art="/art/document.svg"
       />

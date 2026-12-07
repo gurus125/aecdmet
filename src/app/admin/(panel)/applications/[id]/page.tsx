@@ -23,7 +23,7 @@ export default async function Application({ params }: { params: Promise<{ id: st
     ["Organisation", a.organisation || "—"],
     ["Country", a.country],
     ["Membership category", a.category],
-    ["Received", a.createdAt.toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" })],
+    ["Received", a.createdAt.toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" })],
   ];
   return (
     <>

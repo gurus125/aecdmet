@@ -34,7 +34,7 @@ export function Footer({ s }: { s: Settings }) {
         </div>
         <div className="md:col-span-3">
           <p className="mb-5 font-serif text-xs tracking-[0.2em] text-gold uppercase">Quick Links</p>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
+          <ul className="footer-links grid grid-cols-2 gap-x-6 gap-y-1 text-[15px] sm:gap-y-3">
             {LINKS.map(([h, l]) => (
               <li key={h}>
                 <Link href={h} className="transition-colors hover:text-gold">

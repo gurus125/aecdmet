@@ -1,9 +1,9 @@
 "use client";
 
 import { submitWith } from "@/lib/useSubmit";
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Loader2, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitContact, submitMembership, submitRsvp, subscribe, type FormState } from "@/app/(site)/actions";
 import { cn } from "@/lib/utils";
 
@@ -82,48 +82,235 @@ function Banner({ state }: { state: FormState }) {
   );
 }
 
+const STEPS = [
+  { title: "About you", hint: "Your name and how we can reach you", fields: ["fullName", "email", "phone"] },
+  { title: "DMET / MERI", hint: "Your institute and batch", fields: ["institute", "batch", "yearOfPassing"] },
+  { title: "Career", hint: "What you do today, and your membership category", fields: ["profession", "organisation", "country", "category", "additional"] },
+  { title: "Review", hint: "Check your details and submit", fields: ["consent"] },
+] as const;
+
+/** Same rules the server applies, so people see problems before they move on. */
+const RULES: Record<string, (v: string) => string | null> = {
+  fullName: (v) => (v.trim() ? null : "Full name is required"),
+  email: (v) => (!v.trim() ? "Email is required" : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ? null : "Enter a valid email address"),
+  phone: (v) => (!v.trim() ? "Phone number is required" : /^[+\d][\d\s()-]{6,}$/.test(v.trim()) ? null : "Enter a valid phone number"),
+  batch: (v) => (v.trim() ? null : "Batch is required"),
+  yearOfPassing: (v) => (/^(19|20)\d{2}$/.test(v.trim()) ? null : "Enter a four-digit year, e.g. 1998"),
+  profession: (v) => (v.trim() ? null : "Current profession is required"),
+  country: (v) => (v.trim() ? null : "Current country is required"),
+  category: (v) => (v.trim() ? null : "Select a membership category"),
+};
+
+const LABELS: Record<string, string> = {
+  fullName: "Full name",
+  email: "Email",
+  phone: "Phone",
+  institute: "Institute",
+  batch: "Batch",
+  yearOfPassing: "Year of passing",
+  profession: "Profession",
+  organisation: "Organisation",
+  country: "Country",
+  category: "Category",
+  additional: "Additional information",
+};
+
 export function MembershipForm({ categories }: { categories: string[] }) {
   const [state, action, pending] = useActionState(submitMembership, INITIAL);
-  const e = state.errors;
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [reached, setReached] = useState(0);
+  const [errs, setErrs] = useState<Record<string, string>>({});
+  const [summary, setSummary] = useState<Record<string, string>>({});
+  const form = useRef<HTMLFormElement>(null);
+  const touched = useRef(false);
+
+  const field = (n: string) => form.current?.elements.namedItem(n) as HTMLInputElement | null;
+  const val = (n: string) => field(n)?.value ?? "";
+
+  // Server-side errors: show them and jump back to the first step that has one
+  useEffect(() => {
+    if (!state.errors) return;
+    setErrs(state.errors);
+    const first = STEPS.findIndex((st) => st.fields.some((f) => state.errors![f]));
+    if (first >= 0) {
+      setDir("back");
+      setStep(first);
+    }
+  }, [state]);
+
+  // On every step change: bring the form into view and focus its first field
+  useEffect(() => {
+    if (!touched.current) return;
+    const f = form.current;
+    if (!f) return;
+    const top = f.getBoundingClientRect().top;
+    if (top < 90 || top > innerHeight * 0.6) scrollBy({ top: top - 130, behavior: "smooth" });
+    const first = f.querySelector<HTMLElement>(`[data-step="${step}"] input:not([type=hidden]):not([readonly]), [data-step="${step}"] select, [data-step="${step}"] textarea`);
+    first?.focus({ preventScroll: true });
+  }, [step]);
+
+  const validate = (i: number) => {
+    const out: Record<string, string> = {};
+    for (const f of STEPS[i].fields) {
+      const rule = RULES[f];
+      const m = rule && rule(val(f));
+      if (m) out[f] = m;
+    }
+    if (i === STEPS.length - 1 && !field("consent")?.checked) out.consent = "Please confirm to continue";
+    return out;
+  };
+
+  const goTo = (i: number) => {
+    touched.current = true;
+    // Refresh the review screen from the current field values whenever it opens
+    if (i === STEPS.length - 1) setSummary(Object.fromEntries(Object.keys(LABELS).map((k) => [k, val(k)])));
+    setDir(i > step ? "fwd" : "back");
+    setStep(i);
+  };
+
+  const next = () => {
+    const e = validate(step);
+    setErrs((prev) => {
+      const n = { ...prev };
+      STEPS[step].fields.forEach((f) => delete n[f]);
+      return { ...n, ...e };
+    });
+    if (Object.keys(e).length) {
+      field(Object.keys(e)[0])?.focus();
+      return;
+    }
+    setReached((r) => Math.max(r, step + 1));
+    goTo(step + 1);
+  };
+
+  const onSubmit = (ev: React.FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    if (step < STEPS.length - 1) return next(); // Enter key moves forward
+    const all = STEPS.reduce((acc, _, i) => ({ ...acc, ...validate(i) }), {} as Record<string, string>);
+    setErrs(all);
+    if (Object.keys(all).length) {
+      const first = STEPS.findIndex((st) => st.fields.some((f) => all[f]));
+      if (first >= 0 && first !== step) goTo(first);
+      return;
+    }
+    const fd = new FormData(ev.currentTarget);
+    startTransition(() => action(fd));
+  };
+
   if (state.ok) return <Success message={state.message} payUrl={state.payUrl} />;
+  const e = errs;
+  const last = step === STEPS.length - 1;
+
   return (
-    <form action={action} onSubmit={submitWith(action)} className="relative space-y-10" noValidate>
+    <form
+      ref={form}
+      action={action}
+      onSubmit={onSubmit}
+      onInput={(ev) => {
+        const n = (ev.target as HTMLInputElement).name;
+        if (n && errs[n]) setErrs(({ [n]: _gone, ...rest }) => rest);
+      }}
+      data-dir={dir}
+      className="relative"
+      noValidate
+    >
       <Honeypot />
+
+      {/* Progress */}
+      <div className="mb-8">
+        <ol className="grid grid-cols-4 gap-2">
+          {STEPS.map((st, i) => {
+            const done = i < step;
+            const current = i === step;
+            const can = i <= reached && !pending;
+            return (
+              <li key={st.title}>
+                <button
+                  type="button"
+                  disabled={!can}
+                  onClick={() => can && goTo(i)}
+                  aria-current={current ? "step" : undefined}
+                  className="group flex w-full flex-col items-start gap-2 text-left disabled:cursor-default"
+                >
+                  <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-line">
+                    <motion.span
+                      className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold to-gold-bright"
+                      initial={false}
+                      animate={{ width: done ? "100%" : current ? "45%" : "0%" }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[12px] font-semibold">
+                    <span
+                      className={cn(
+                        "flex h-5 w-5 items-center justify-center rounded-full text-[10px] transition-colors",
+                        done ? "bg-gold text-navy-ink" : current ? "bg-navy text-white" : "bg-line text-muted",
+                      )}
+                    >
+                      {done ? <Check size={11} strokeWidth={3} /> : i + 1}
+                    </span>
+                    <span className={cn("hidden sm:inline", current ? "text-ink" : done ? "text-gold-ink group-hover:underline" : "text-muted")}>{st.title}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-4 text-sm text-muted" aria-live="polite">
+          <span className="font-semibold text-ink">
+            Step {step + 1} of {STEPS.length}: {STEPS[step].title}
+          </span>{" "}
+          — {STEPS[step].hint}
+        </p>
+      </div>
+
       <Banner state={state} />
-      <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-5 text-[11px] font-semibold tracking-[0.2em] text-gold-ink uppercase">Personal details</legend>
-        <F name="fullName" label="Full Name" required errors={e} className="sm:col-span-2" />
+
+      {/* Step 1 */}
+      <div data-step={0} className={cn("step-panel grid gap-5 sm:grid-cols-2", step !== 0 && "hidden")}>
+        <F name="fullName" label="Full Name" required errors={e} className="sm:col-span-2">
+          <input id="fullName" name="fullName" autoComplete="name" className={cn("field", e.fullName && "border-danger")} aria-invalid={!!e.fullName} />
+        </F>
         <F name="email" label="Email" required errors={e}>
-          <input id="email" name="email" type="email" className={cn("field", e?.email && "border-danger")} required />
+          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" className={cn("field", e.email && "border-danger")} aria-invalid={!!e.email} />
         </F>
         <F name="phone" label="Phone Number" required errors={e}>
-          <input id="phone" name="phone" type="tel" className={cn("field", e?.phone && "border-danger")} required />
+          <input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+91 …" className={cn("field", e.phone && "border-danger")} aria-invalid={!!e.phone} />
         </F>
-      </fieldset>
-      <fieldset className="grid gap-5 border-t border-line pt-8 sm:grid-cols-2">
-        <legend className="mb-5 pt-8 text-[11px] font-semibold tracking-[0.2em] text-gold-ink uppercase">DMET / MERI</legend>
-        <F name="institute" label="Institute" required errors={e}>
+      </div>
+
+      {/* Step 2 */}
+      <div data-step={1} className={cn("step-panel grid gap-5 sm:grid-cols-2", step !== 1 && "hidden")}>
+        <F name="institute" label="Institute" required errors={e} className="sm:col-span-2">
           <select id="institute" name="institute" className="field" defaultValue="DMET">
             <option>DMET</option>
             <option>MERI</option>
             <option>IMU Kolkata</option>
           </select>
         </F>
-        <F name="batch" label="Batch" required errors={e} />
-        <F name="yearOfPassing" label="Year of Passing" required errors={e}>
-          <input id="yearOfPassing" name="yearOfPassing" inputMode="numeric" maxLength={4} className={cn("field", e?.yearOfPassing && "border-danger")} required />
+        <F name="batch" label="Batch" required errors={e}>
+          <input id="batch" name="batch" placeholder="e.g. 1994" className={cn("field", e.batch && "border-danger")} aria-invalid={!!e.batch} />
         </F>
-      </fieldset>
-      <fieldset className="grid gap-5 border-t border-line pt-8 sm:grid-cols-2">
-        <legend className="mb-5 pt-8 text-[11px] font-semibold tracking-[0.2em] text-gold-ink uppercase">Professional details</legend>
-        <F name="profession" label="Current Profession" required errors={e} />
-        <F name="organisation" label="Current Organisation" optional errors={e} />
+        <F name="yearOfPassing" label="Year of Passing" required errors={e}>
+          <input id="yearOfPassing" name="yearOfPassing" inputMode="numeric" maxLength={4} placeholder="e.g. 1998" className={cn("field", e.yearOfPassing && "border-danger")} aria-invalid={!!e.yearOfPassing} />
+        </F>
+      </div>
+
+      {/* Step 3 */}
+      <div data-step={2} className={cn("step-panel grid gap-5 sm:grid-cols-2", step !== 2 && "hidden")}>
+        <F name="profession" label="Current Profession" required errors={e}>
+          <input id="profession" name="profession" placeholder="e.g. Chief Engineer" className={cn("field", e.profession && "border-danger")} aria-invalid={!!e.profession} />
+        </F>
+        <F name="organisation" label="Current Organisation" optional errors={e}>
+          <input id="organisation" name="organisation" autoComplete="organization" className="field" />
+        </F>
         <F name="country" label="Current Country" required errors={e}>
-          <input id="country" name="country" defaultValue="India" className={cn("field", e?.country && "border-danger")} required />
+          <input id="country" name="country" defaultValue="India" autoComplete="country-name" className={cn("field", e.country && "border-danger")} aria-invalid={!!e.country} />
         </F>
         <F name="category" label="Membership Category" required errors={e} hint={categories.length ? undefined : "Categories will be listed once confirmed by the association."}>
           {categories.length ? (
-            <select id="category" name="category" className={cn("field", e?.category && "border-danger")} defaultValue="">
+            <select id="category" name="category" className={cn("field", e.category && "border-danger")} defaultValue="" aria-invalid={!!e.category}>
               <option value="" disabled>
                 Select a category
               </option>
@@ -136,19 +323,68 @@ export function MembershipForm({ categories }: { categories: string[] }) {
           )}
         </F>
         <F name="additional" label="Additional Information" optional errors={e} className="sm:col-span-2">
-          <textarea id="additional" name="additional" rows={4} className="field" />
+          <textarea id="additional" name="additional" rows={4} className="field" placeholder="Anything you would like the association to know" />
         </F>
-      </fieldset>
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="consent" className="mt-1 h-4 w-4 accent-navy" />
-        <span>
-          I confirm these details are accurate and agree that the association may contact me about my application.
-          {e?.consent && <span className="mt-1 block text-xs text-danger">{e.consent}</span>}
-        </span>
-      </label>
-      <button type="submit" disabled={pending} className="btn btn-navy disabled:opacity-60">
-        {pending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Submit Application
-      </button>
+      </div>
+
+      {/* Step 4: review */}
+      <div data-step={3} className={cn("step-panel", step !== 3 && "hidden")}>
+        <div className="rounded-2xl border border-line bg-white">
+          {STEPS.slice(0, 3).map((st, i) => (
+            <div key={st.title} className="border-b border-line p-5 last:border-b-0">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[11px] font-semibold tracking-[0.18em] text-gold-ink uppercase">{st.title}</p>
+                <button type="button" onClick={() => goTo(i)} className="text-[13px] font-semibold text-ink underline-offset-4 hover:underline">
+                  Edit
+                </button>
+              </div>
+              <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                {st.fields
+                  .filter((f) => LABELS[f])
+                  .map((f) => (
+                    <div key={f} className={f === "additional" ? "sm:col-span-2" : ""}>
+                      <dt className="text-xs text-muted">{LABELS[f]}</dt>
+                      <dd className="break-words text-[15px] text-ink">{summary[f] || <span className="text-muted">—</span>}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+        <label className="mt-6 flex items-start gap-3 text-sm">
+          <input type="checkbox" name="consent" className="mt-1 h-4 w-4 accent-navy" />
+          <span>
+            I confirm these details are accurate and agree that the association may contact me about my application.
+            {e.consent && <span className="mt-1 block text-xs text-danger">{e.consent}</span>}
+          </span>
+        </label>
+      </div>
+
+      {/* Navigation */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        {step > 0 ? (
+          <button type="button" onClick={() => goTo(step - 1)} disabled={pending} className="btn btn-ghost !px-5">
+            <ArrowLeft size={15} /> Back
+          </button>
+        ) : (
+          <span className="text-xs text-muted">Takes about 2 minutes</span>
+        )}
+        <button type="submit" disabled={pending} className={cn("btn disabled:opacity-60", last ? "btn-gold" : "btn-navy")}>
+          {pending ? (
+            <>
+              <Loader2 size={15} className="animate-spin" /> Submitting…
+            </>
+          ) : last ? (
+            <>
+              <Send size={15} /> Submit Application
+            </>
+          ) : (
+            <>
+              Next: {STEPS[step + 1].title} <ArrowRight size={15} />
+            </>
+          )}
+        </button>
+      </div>
     </form>
   );
 }

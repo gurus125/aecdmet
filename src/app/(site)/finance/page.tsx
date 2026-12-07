@@ -7,6 +7,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import { Counter } from "@/components/site/Counter";
 import { IncomeBars, SpendBar } from "@/components/site/FinanceCharts";
 import { EmptyState } from "@/components/site/EmptyState";
+import { SectionNav } from "@/components/site/SectionNav";
 import { Markdown } from "@/components/site/Markdown";
 import { prisma } from "@/lib/db";
 import { SPEND_CATEGORIES, groupBy, inr, parseLines, sum } from "@/lib/finance";
@@ -84,9 +85,19 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           </div>
         )}
       </PageHero>
+      <SectionNav
+        items={[
+          { id: "audit", label: "Audit" },
+          { id: "at-a-glance", label: "At a glance" },
+          { id: "students", label: "For students" },
+          { id: "income-spending", label: "Income & spending" },
+          { id: "itemised", label: "Every line" },
+          { id: "balance-sheet", label: "Balance sheet" },
+        ]}
+      />
 
       {/* Audit assurance */}
-      <section className="py-20 sm:py-24">
+      <section id="audit" className="scroll-mt-36 py-20 sm:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <p className="eyebrow mb-6">Independent audit · {fyName}</p>
@@ -117,7 +128,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Year at a glance */}
-      <section className="grid-lines bg-navy py-20 text-white sm:py-24">
+      <section id="at-a-glance" className="grid-lines scroll-mt-36 bg-navy py-20 text-white sm:py-24">
         <div className="container-x">
           <SectionHeading light eyebrow={`${fyName} at a glance`} title="The year in four numbers" />
           <Stagger className="mt-12 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
@@ -146,7 +157,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* How the money helps students */}
-      <section className="py-24 sm:py-32">
+      <section id="students" className="scroll-mt-36 py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading
             eyebrow="How your contribution helps students"
@@ -157,7 +168,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             {student.map((s) => {
               const I = studentIcon(s.label);
               return (
-                <StaggerItem key={s.label} className="group relative flex gap-5 overflow-hidden border border-line bg-white p-7 transition-shadow duration-500 hover:shadow-lift rounded-2xl">
+                <StaggerItem key={s.label} className="spotlight group relative flex gap-5 overflow-hidden rounded-2xl border border-line bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lift">
                   <span className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-gold transition-transform duration-700 group-hover:scale-y-100" />
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy text-gold">
                     <I size={20} />
@@ -211,7 +222,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Where it came from / went */}
-      <section className="bg-paper py-24 sm:py-32">
+      <section id="income-spending" className="scroll-mt-36 bg-paper py-24 sm:py-32">
         <div className="container-x grid gap-20 lg:grid-cols-2">
           <div>
             <SectionHeading eyebrow="Income" title="Where the money came from" />
@@ -232,7 +243,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Itemised (table view) */}
-      <section className="py-24 sm:py-32">
+      <section id="itemised" className="scroll-mt-36 py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading eyebrow="Itemised" title="Every line of spending" description="As shown in the audited Income & Expenditure Account. Grouping into categories is the association's own, for readability." />
           <div className="viz-root mt-14 grid gap-10 lg:grid-cols-2">
@@ -265,7 +276,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Balance sheet */}
-      <section className="bg-mist py-24 sm:py-32">
+      <section id="balance-sheet" className="scroll-mt-36 bg-mist py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading eyebrow="Balance sheet" title={`Position as at ${fy.periodEnd ? formatDate(fy.periodEnd) : fy.label}`} />
           <div className="mt-14 grid gap-8 lg:grid-cols-2">

@@ -12,11 +12,20 @@ export function slugify(s: string) {
     .slice(0, 80);
 }
 
+export const TZ = "Asia/Kolkata";
+
+/** "YYYY-MM-DD" for a date in India time — for comparing calendar days. */
+export function dayKey(d: Date = new Date()) {
+  return d.toLocaleDateString("en-CA", { timeZone: TZ });
+}
+
 export function formatDate(d?: Date | string | null, opts?: Intl.DateTimeFormatOptions) {
   if (!d) return "";
   const date = typeof d === "string" ? new Date(d) : d;
   if (isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-IN", opts ?? { day: "numeric", month: "long", year: "numeric" });
+  // Always India time: dates are stored as midnight UTC, and showing them in IST keeps the day
+  // correct for every visitor and identical on server and browser.
+  return date.toLocaleDateString("en-IN", { timeZone: TZ, ...(opts ?? { day: "numeric", month: "long", year: "numeric" }) });
 }
 
 export function lines(s?: string | null) {

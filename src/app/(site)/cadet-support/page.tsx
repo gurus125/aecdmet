@@ -60,7 +60,7 @@ export default async function CadetPage() {
           />
           <Stagger className="mt-14 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {programs.map((p, i) => (
-              <StaggerItem key={p.id} className="group relative h-full overflow-hidden bg-navy p-8 transition-colors duration-500 hover:bg-navy-soft sm:p-10 rounded-2xl">
+              <StaggerItem key={p.id} className="spotlight group relative h-full overflow-hidden rounded-2xl bg-navy p-8 transition-colors duration-500 hover:bg-navy-soft sm:p-10">
                 <span className="absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-gold transition-transform duration-700 group-hover:scale-y-100" />
                 <p className="font-serif text-3xl text-gold">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-6 text-2xl text-white">{p.title}</h3>

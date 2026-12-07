@@ -42,7 +42,7 @@ export default async function ResourceEdit({ params }: { params: Promise<{ resou
                 id={id}
                 hasEmail={!!row.email}
                 active={!!row.passwordHash}
-                lastLogin={row.lastLoginAt ? new Date(row.lastLoginAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : null}
+                lastLogin={row.lastLoginAt ? new Date(row.lastLoginAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : null}
               />
             </Card>
             {row.applicationId && (

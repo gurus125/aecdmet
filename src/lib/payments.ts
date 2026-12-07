@@ -18,7 +18,7 @@ export async function markPaid(orderId: string, paymentId: string) {
     ["Amount", rupees],
     ["Razorpay payment ID", paymentId],
     ["Order ID", orderId],
-    ["Date", new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" })],
+    ["Date", new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" })],
   ]);
   const origin = await siteOrigin();
   await Promise.all([

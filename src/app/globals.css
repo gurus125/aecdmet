@@ -283,3 +283,68 @@
   50% { box-shadow: 0 0 0 14px rgb(212 169 79 / 0), 0 0 90px 20px rgb(212 169 79 / 0.28); }
 }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ===================== UX & motion polish ===================== */
+
+/* Loading skeletons and image placeholders: a soft moving sheen */
+@keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.skeleton {
+  background: linear-gradient(100deg, var(--color-mist) 30%, #f8f9fc 50%, var(--color-mist) 70%);
+  background-size: 200% 100%;
+  animation: sheen 1.4s linear infinite;
+  border-radius: 0.6rem;
+}
+.skeleton-dark {
+  background: linear-gradient(100deg, rgb(255 255 255 / 0.06) 30%, rgb(255 255 255 / 0.14) 50%, rgb(255 255 255 / 0.06) 70%);
+  background-size: 200% 100%;
+  animation: sheen 1.4s linear infinite;
+  border-radius: 0.6rem;
+}
+.img-shimmer {
+  background-color: var(--color-navy);
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.07) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: sheen 1.6s linear infinite;
+}
+
+/* Cursor-following glow on cards (position set by SpotlightTracker) */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out-soft);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(212 169 79 / 0.16), transparent 45%);
+  z-index: -1; /* behind the card's content, above its background (the card is isolated) */
+}
+.spotlight:hover::after { opacity: 1; }
+
+/* Light sweep across gold buttons on hover */
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 0.5) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 0.9s var(--ease-out-soft);
+}
+.btn-gold:hover::after { transform: translateX(130%); }
+
+/* Multi-step form panels: slide in when they become visible */
+@keyframes stepFromRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes stepFromLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.step-panel { animation: stepFromRight 0.45s var(--ease-out-soft) both; }
+[data-dir="back"] .step-panel { animation-name: stepFromLeft; }
+
+/* Sticky "on this page" bar follows the header as it hides/shows */
+.section-nav { top: 76px; transition: top 0.4s var(--ease-out-soft); }
+html[data-header="hidden"] .section-nav { top: 12px; }
+
+/* Tap targets in the footer on small screens */
+@media (max-width: 639px) {
+  .footer-links a { display: inline-block; padding: 0.45rem 0; }
+}

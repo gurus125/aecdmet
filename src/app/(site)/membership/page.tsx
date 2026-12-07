@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import { MembershipForm } from "@/components/site/Forms";
 import { Faq } from "@/components/site/Faq";
+import { SectionNav } from "@/components/site/SectionNav";
 import { getSettings } from "@/lib/settings";
 import { q } from "@/lib/queries";
 import { lines } from "@/lib/utils";
@@ -44,13 +45,22 @@ export default async function MembershipPage() {
           Apply for Membership <ArrowRight size={14} />
         </Link>
       </PageHero>
+      <SectionNav
+        items={[
+          { id: "why-join", label: "Why join" },
+          { id: "eligibility", label: "Eligibility & fees" },
+          { id: "benefits", label: "Benefits & steps" },
+          ...(faqs.length ? [{ id: "faq", label: "FAQ" }] : []),
+          { id: "apply", label: "Apply" },
+        ]}
+      />
 
-      <section className="py-24 sm:py-32">
+      <section id="why-join" className="scroll-mt-36 py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading eyebrow="Why Join AEC-DMET?" title={<>A lifelong association with<br />your institution and its people</>} />
           <Stagger className="mt-14 grid border-y border-line md:grid-cols-3">
             {WHY.map(([n, t, d]) => (
-              <StaggerItem key={n} className="group border-line px-0 py-10 transition-colors duration-500 hover:bg-paper md:border-r md:px-8 md:last:border-r-0">
+              <StaggerItem key={n} className="spotlight group rounded-2xl border-line px-0 py-10 transition-colors duration-500 hover:bg-paper md:rounded-none md:border-r md:px-8 md:last:border-r-0">
                 <p className="font-serif text-4xl italic text-gold transition-transform duration-500 group-hover:-translate-y-1">{n}</p>
                 <h3 className="mt-6 text-2xl">{t}</h3>
                 <p className="mt-3 leading-relaxed">{d}</p>
@@ -60,7 +70,7 @@ export default async function MembershipPage() {
         </div>
       </section>
 
-      <section className="bg-paper py-24 sm:py-32">
+      <section id="eligibility" className="scroll-mt-36 bg-paper py-24 sm:py-32">
         <div className="container-x grid gap-20 lg:grid-cols-2">
           <div>
             <SectionHeading eyebrow="Eligibility" title={<>Who can become<br />a member</>} />
@@ -98,7 +108,7 @@ export default async function MembershipPage() {
         </div>
       </section>
 
-      <section className="py-24 sm:py-32">
+      <section id="benefits" className="scroll-mt-36 py-24 sm:py-32">
         <div className="container-x grid gap-20 lg:grid-cols-2">
           <div>
             <SectionHeading eyebrow="Membership Benefits" title={<>What membership<br />offers</>} />
@@ -135,7 +145,7 @@ export default async function MembershipPage() {
       </section>
 
       {faqs.length > 0 && (
-        <section className="bg-mist py-24 sm:py-32">
+        <section id="faq" className="scroll-mt-36 bg-mist py-24 sm:py-32">
           <div className="container-x grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <SectionHeading eyebrow="FAQ" title={<>Frequently<br />asked questions</>} />
@@ -147,7 +157,7 @@ export default async function MembershipPage() {
         </section>
       )}
 
-      <section id="apply" className="scroll-mt-20 py-24 sm:py-32">
+      <section id="apply" className="scroll-mt-36 py-24 sm:py-32">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading eyebrow="Apply" title={<>Membership<br />application</>} />

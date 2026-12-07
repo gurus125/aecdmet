@@ -49,7 +49,7 @@ export default async function Payments() {
               <tbody className="divide-y divide-slate-100">
                 {rows.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-4 py-3 text-slate-600">{p.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td className="px-4 py-3 text-slate-600">{p.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</td>
                     <td className="px-4 py-3">
                       {p.applicationId ? (
                         <Link href={`/admin/applications/${p.applicationId}`} className="font-medium text-slate-900 hover:underline">

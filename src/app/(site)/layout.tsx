@@ -1,5 +1,6 @@
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { SiteChrome } from "@/components/site/Chrome";
 import { getSettings } from "@/lib/settings";
 import { siteOrigin } from "@/lib/site";
 
@@ -23,9 +24,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   };
   return (
     <>
-      <Header shortName={s.general.shortName} siteName={s.general.siteName} logo={s.general.logo} />
+      <Header
+        shortName={s.general.shortName}
+        siteName={s.general.siteName}
+        logo={s.general.logo}
+        announcement={s.general.announcement ? { text: s.general.announcement, link: s.general.announcementLink, label: s.general.announcementLabel } : null}
+        contact={{ phone: s.contact.phone, email: s.contact.email, whatsapp: s.contact.whatsapp }}
+      />
       <main id="main">{children}</main>
       <Footer s={s} />
+      <SiteChrome whatsapp={s.contact.whatsapp || undefined} />
       <script
         type="application/ld+json"
         // Structured data so search engines show the association's name, logo and social profiles

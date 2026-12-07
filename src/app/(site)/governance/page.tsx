@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import { Markdown } from "@/components/site/Markdown";
 import { EmptyState } from "@/components/site/EmptyState";
+import { SectionNav } from "@/components/site/SectionNav";
 import { getSettings } from "@/lib/settings";
 import { getMember } from "@/lib/memberAuth";
 import { prisma } from "@/lib/db";
@@ -70,9 +71,17 @@ export default async function GovernancePage() {
         crumbs={[{ href: "/about", label: "About Us" }, { label: "Governance & AGM" }]}
         art="/art/document.svg"
       />
+      <SectionNav
+        items={[
+          { id: "how-we-are-governed", label: "Roles" },
+          { id: "agm", label: "AGM" },
+          { id: "records", label: "Minutes & reports" },
+          { id: "elections", label: "Elections & audit" },
+        ]}
+      />
 
       {/* How we are governed */}
-      <section className="py-24 sm:py-28">
+      <section id="how-we-are-governed" className="scroll-mt-36 py-24 sm:py-28">
         <div className="container-x grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHeading
@@ -104,7 +113,7 @@ export default async function GovernancePage() {
           </div>
           <Stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {roles.map(([role, desc]) => (
-              <StaggerItem key={role} className="h-full rounded-2xl border border-line bg-white p-6 transition-all duration-500 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lift">
+              <StaggerItem key={role} className="spotlight h-full rounded-2xl border border-line bg-white p-6 transition-all duration-500 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lift">
                 <p className="text-lg font-bold text-ink">{role}</p>
                 {desc && <p className="mt-2 text-[15px] leading-relaxed">{desc}</p>}
               </StaggerItem>
@@ -114,7 +123,7 @@ export default async function GovernancePage() {
       </section>
 
       {/* Next AGM */}
-      <section className="grid-lines relative overflow-hidden py-24 text-white sm:py-28">
+      <section id="agm" className="grid-lines relative scroll-mt-36 overflow-hidden py-24 text-white sm:py-28">
         <div className="container-x relative">
           <SectionHeading light eyebrow="Annual General Meeting" title={next ? <>Next meeting</> : <>The Annual General Meeting</>} />
           {next ? (
@@ -186,7 +195,7 @@ export default async function GovernancePage() {
       </section>
 
       {/* Past meetings */}
-      <section className="grid-faint bg-paper py-24 sm:py-28">
+      <section id="records" className="grid-faint scroll-mt-36 bg-paper py-24 sm:py-28">
         <div className="container-x">
           <SectionHeading eyebrow="Meeting records" title="Minutes, resolutions & reports" description="Records of past general meetings, published with the association's approval." />
           {past.length ? (
@@ -224,7 +233,7 @@ export default async function GovernancePage() {
       </section>
 
       {/* Elections, questions, accountability */}
-      <section className="bg-white py-24 sm:py-28">
+      <section id="elections" className="scroll-mt-36 bg-white py-24 sm:py-28">
         <div className="container-x">
           <Stagger className="grid gap-6 lg:grid-cols-3">
             <StaggerItem className="h-full rounded-2xl border border-line bg-white p-8">
