@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Quote } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Compass, Eye, Quote } from "lucide-react";
 import { HomeHero } from "@/components/site/HomeHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
@@ -174,6 +174,57 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      {/* Vision & Mission (edited in Admin → About page) */}
+      {(s.about.vision || s.about.mission) && (
+        <section className="bg-paper pb-24 sm:pb-32">
+          <div className="container-x">
+            <SectionHeading
+              center
+              eyebrow="Vision & Mission"
+              title={
+                <>
+                  Where we are headed,
+                  <br />
+                  <em>and how we get there.</em>
+                </>
+              }
+            />
+            <Stagger className="mt-14 grid gap-6 md:grid-cols-2">
+              {[
+                { t: "Our Vision", v: s.about.vision, I: Eye, dark: false },
+                { t: "Our Mission", v: s.about.mission, I: Compass, dark: true },
+              ]
+                .filter((x) => x.v)
+                .map(({ t, v, I, dark }) => (
+                  <StaggerItem
+                    key={t}
+                    className={`group relative h-full overflow-hidden rounded-3xl border p-8 transition-all duration-500 hover:-translate-y-1 sm:p-10 ${
+                      dark ? "border-navy bg-navy text-white shadow-[0_30px_60px_-30px_rgb(13_23_51/0.7)]" : "border-line bg-white shadow-lift"
+                    }`}
+                  >
+                    {dark && <Particles />}
+                    <span
+                      className={`relative flex h-12 w-12 items-center justify-center rounded-xl border ${
+                        dark ? "border-gold/30 bg-gold/10 text-gold-bright" : "border-gold/30 bg-gold-soft/60 text-gold-ink"
+                      }`}
+                    >
+                      <I size={22} />
+                    </span>
+                    <p className={`relative mt-6 text-[11px] font-semibold tracking-[0.2em] uppercase ${dark ? "text-gold-bright" : "text-gold-ink"}`}>{t}</p>
+                    <p className={`font-quote relative mt-4 text-[22px] leading-relaxed sm:text-2xl ${dark ? "text-white/90" : "text-ink"}`}>{v}</p>
+                    <span className="relative mt-8 block h-0.5 w-10 rounded-full bg-gold transition-all duration-500 group-hover:w-20" />
+                  </StaggerItem>
+                ))}
+            </Stagger>
+            <Reveal className="mt-10 text-center">
+              <Link href="/about" className="link-arrow">
+                Our objectives &amp; values <ArrowRight size={15} />
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* Quote */}
       <section className="relative overflow-hidden bg-white py-24 sm:py-28">
